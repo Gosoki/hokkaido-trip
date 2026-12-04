@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 /* 布局：顶部选方案 + 费用对比；下方左侧地图（宽屏时跟随滚动），右侧逐日行程；手机上单列 */
 :root {
@@ -76,36 +77,28 @@ header p { margin: 0; max-width: 70ch; color: var(--muted); }
 .bar-total { text-align: right; }
 
 /* 方案详情 */
-.detail { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); } }
-.left { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 14px; }
-@media (max-width: 900px) { .left { position: static; } }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.detail { display: grid; gap: 18px; }
 .mapbox { padding: 10px; }
-.mapbox svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+#map { height: clamp(420px, 72vh, 760px); border-radius: 8px; z-index: 0; background: var(--sea); }
+.leaflet-container { font-family: var(--font-body); font-size: 13.5px; }
 .map-note { font-size: 12px; color: var(--muted); padding: 6px 6px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .daykey { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 6px 2px; }
 .daykey button { all: unset; cursor: pointer; font-size: 12.5px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); }
 .daykey button:hover, .daykey button.on { border-color: currentColor; }
+.daykey button.on { box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
 .daykey button:focus-visible { outline: 2px solid var(--accent); }
 .daykey i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-
-svg .sea { fill: var(--sea); }
-svg .land { fill: var(--land); stroke: var(--coast); stroke-width: 1; }
-svg .lake { fill: var(--lake); stroke: var(--coast); stroke-width: .6; }
-svg .spit { fill: none; stroke: var(--land); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-svg .spit-edge { fill: none; stroke: var(--coast); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-svg .sea-label { fill: var(--muted); font-size: 18px; letter-spacing: .3em; opacity: .7; }
-svg .route { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s, stroke-width .2s; }
-svg.focus .route { opacity: .13; }
-svg.focus .route.on { opacity: 1; stroke-width: 7; }
-svg .stop { fill: var(--surface); stroke: var(--fg); stroke-width: 2; }
-svg .night { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
-svg .night-num { fill: #fff; font-size: 13px; font-weight: 700; }
-svg .lbl { fill: var(--fg); font-size: 17px; paint-order: stroke; stroke: var(--land); stroke-width: 5px; stroke-linejoin: round; }
-svg .lbl.big { font-size: 20px; font-weight: 700; }
-svg .scale { stroke: var(--fg); stroke-width: 2; }
-svg .scale-t { fill: var(--muted); font-size: 15px; }
+.night { display: grid; place-items: center; height: 24px; border-radius: 12px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.place-lbl { background: rgba(255, 255, 255, .88); border: none; box-shadow: none; padding: 0 4px; font-size: 12.5px; color: #15212b; border-radius: 4px; }
+.place-lbl.big { font-weight: 700; font-size: 13.5px; }
+.place-lbl::before { display: none; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } }
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13.5px; color: var(--muted); }
+.day-nav button { all: unset; cursor: pointer; padding: 4px 14px; border: 1px solid var(--line); border-radius: 99px; color: var(--fg); background: var(--surface); }
+.day-nav button:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
+.day-nav button[disabled] { opacity: .35; cursor: default; }
+.day-nav button:focus-visible { outline: 2px solid var(--accent); }
 
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; font-size: 13.5px; }
 @media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr); } }
@@ -120,7 +113,6 @@ svg .scale-t { fill: var(--muted); font-size: 15px; }
 .breakdown i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; }
 
 /* 逐日 */
-.days { display: grid; gap: 14px; }
 .day { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; display: grid; gap: 10px;
   border-left: 5px solid var(--dc); min-width: 0; }
 .day.on { box-shadow: 0 0 0 1.5px var(--dc); }
@@ -249,26 +241,28 @@ footer { font-size: 12.5px; color: var(--muted); }
 .spot-body .links a:hover { border-color: var(--accent); }
 .spot-body .credit { font-size: 11px; color: var(--muted); }
 /* SPOTS-CSS-BEGIN */
-.mapbox { position: relative; }
-svg .pin { cursor: pointer; }
-svg .pin:focus { outline: none; }
-svg .pin rect { fill: var(--pin); stroke: var(--surface); stroke-width: 2; }
-svg .pin.luck rect { fill: var(--surface); stroke: var(--pin); stroke-width: 2.5; }
-svg .pin.skip rect { fill: var(--muted); opacity: .6; }
-svg .pin.ski path { fill: var(--ski); stroke: var(--surface); stroke-width: 2; stroke-linejoin: round; }
-svg .pin.ski text { font-size: 8px; }
-svg .pin.ski:hover path, svg .pin.ski.on path, svg .pin.ski:focus-visible path { stroke: var(--fg); stroke-width: 3; }
-svg .pin text { font-size: 9px; letter-spacing: -.03em; font-weight: 700; fill: #fff; pointer-events: none; }
-svg .pin.luck text { fill: var(--pin-ink); }
-svg .pin:hover rect, svg .pin.on rect, svg .pin:focus-visible rect { stroke: var(--fg); stroke-width: 3; }
+.pin-wrap { background: none; border: none; }
+.pin { position: relative; width: 22px; height: 22px; display: grid; place-items: center; cursor: pointer; }
+.pin::before { content: ''; position: absolute; inset: 3px; background: var(--pin); border: 2px solid #fff; border-radius: 3px; transform: rotate(45deg); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.pin.luck::before { background: #fff; border-color: var(--pin); }
+.pin.skip::before { background: var(--muted); opacity: .8; }
+.pin.ski::before { inset: 0 -1px 1px; transform: none; border: none; border-radius: 0; background: var(--ski); clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: none; }
+.pin span { position: relative; font-size: 9.5px; font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: 1; }
+.pin.luck span { color: var(--pin-ink); }
+.pin.ski span { top: 4px; font-size: 8.5px; }
+.pin:hover::before { filter: brightness(1.15); }
 .map-note label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .map-note .pin-key { display: inline-block; width: 9px; height: 9px; transform: rotate(45deg); border-radius: 1.5px; background: var(--pin); margin: 0 3px 0 2px; }
 .map-note .pin-key.luck { background: none; border: 2px solid var(--pin); box-sizing: border-box; }
 .map-note .pin-key.skip { background: var(--muted); opacity: .6; }
 .map-note .pin-key.ski { width: 0; height: 0; background: none; transform: none; border-radius: 0; border-left: 5.5px solid transparent; border-right: 5.5px solid transparent; border-bottom: 10px solid var(--ski); }
-.spot-pop { position: absolute; z-index: 20; width: min(300px, calc(100% - 12px)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .22); overflow: hidden; }
-.spot-pop img, .spot-pop .noimg { width: 100%; height: 140px; object-fit: cover; display: block; background: var(--accent-soft); }
-.spot-pop .noimg { display: grid; place-items: center; font-size: 12.5px; color: var(--muted); }
+.spot-popup .leaflet-popup-content-wrapper { padding: 0; overflow: hidden; border-radius: 12px; background: var(--surface); color: var(--fg); }
+.spot-popup .leaflet-popup-content { margin: 0; width: 280px !important; }
+.spot-popup .leaflet-popup-tip { background: var(--surface); }
+.spot-popup img, .spot-popup .noimg { width: 100%; height: 140px; object-fit: cover; display: block; background: var(--accent-soft); }
+.spot-popup .noimg { display: grid; place-items: center; font-size: 12.5px; color: var(--muted); }
+.spot-popup .spot-body { max-height: 260px; overflow: auto; }
+.spot-popup a.leaflet-popup-close-button { color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, .8); }
 .spot-body .num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border-radius: 6px; font-size: 11.5px; margin-right: 6px; background: var(--pin); color: #fff; vertical-align: 2px; }
 .spot-body .num.luck { background: none; border: 2px solid var(--pin); color: var(--pin-ink); }
 .spot-body .num.skip { background: var(--muted); }
@@ -297,16 +291,15 @@ svg .pin:hover rect, svg .pin.on rect, svg .pin:focus-visible rect { stroke: var
   </section>
 
   <section class="detail">
-    <div class="left">
-      <div class="card mapbox">
-        <svg id="map" viewBox="0 0 642 600" role="img" aria-label="北海道路线示意图"></svg>
-        <div class="spot-pop" id="spot-pop" hidden></div>
-        <div class="daykey" id="daykey"></div>
-        <div class="map-note"><span>红色圆点 = 过夜地，数字是第几晚</span><span>直线连接，只示意顺序，不是实际道路</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle" checked>显示滑雪场 <i class="pin-key ski"></i></label></div>
-      </div>
+    <div class="card mapbox">
+      <div id="map" role="region" aria-label="北海道路线地图"></div>
+      <div class="daykey" id="daykey"></div>
+      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle" checked>显示滑雪场 <i class="pin-key ski"></i></label></div>
+    </div>
+    <div class="detail-grid">
+      <div id="days"></div>
       <div class="card" id="summary"></div>
     </div>
-    <div class="days" id="days"></div>
   </section>
 
 <!-- SPOTS-SEC-BEGIN -->
@@ -380,13 +373,13 @@ svg .pin:hover rect, svg .pin.on rect, svg .pin:focus-visible rect { stroke: var
   <section class="card why" aria-labelledby="why-h">
     <h2 id="why-h">为什么这样安排</h2>
     <dl>
-      <dt>顺时针还是反方向</dt><dd>两个方向都是元旦看初日の出：顺时针在名寄（跨年在名寄），第二天早上还能去宗谷岬看日出；反方向在帯広看，然后元旦开 260 km 到根室，根室两天还有两次日出机会。顺时针 GIZA 赶上 1/4 一开门，最后一天看丹顶鹤、经帯広吃豚丼回新千岁（约 380 km，大半是高速）。反方向下午去 GIZA，最后一天去旭山動物園，只开约 260 km</dd>
+      <dt>顺时针还是反方向</dt><dd>两个方向都是元旦看初日の出：顺时针在名寄（跨年在名寄），第二天早上还能去宗谷岬看日出；反方向在帯広看，然后元旦开约 310 km 到根室（含纳沙布岬往返），根室两天还有两次日出机会。顺时针 GIZA 赶上 1/4 一开门，最后一天看丹顶鹤、经帯広吃豚丼回新千岁（约 360 km，大半是高速）。反方向下午去 GIZA，最后一天去旭山動物園，只开约 260 km</dd>
       <dt>少了一天，怎么删的</dt><dd>机票定在 12/31 到、1/8 晚上走，比原来少一晚。原来最后两天（顺时针住十勝川温泉、反方向住旭川）合成一天：回程是 21:45 的晚班，最后一天能多开几个小时，所以不用在路上再住一晚</dd>
       <dt>第一天会开夜路</dt><dd>11:45 才到，取车出发约 13:30，16:00 左右天黑。顺时针到名寄前最后约 1 小时是夜路（士別～名寄），交给老手；反方向占冠山区那段赶在天黑前开完</dd>
       <dt>音威子府之后走日本海边</dt><dd>音威子府在内陆，离日本海（天塩）约 70 km，离鄂霍次克海（浜頓別）约 50 km。选了往西：沿天塩川到幌延、天塩，再走オロロンライン到稚内，能看到利尻富士，而且另一段沿鄂霍次克海开时不会重复</dd>
       <dt>旭川</dt><dd>这次两个方向都不住旭川：顺时针第一天直接开到名寄，反方向最后一天从名寄过来，去完旭山動物園直接回新千岁</dd>
       <dt>根室住 2 晚</dt><dd>纳沙布岬有两次日出机会：一天阴天还有另一天。中间那天整天逛根室半岛、春国岱、風蓮湖</dd>
-      <dt>开车日和逛日交替</dt><dd>开车日 200～260 km；逛日只挪 80～150 km，景点集中放在这几天，也给前一天的坏天气兜底。只有顺时针最后一天约 380 km</dd>
+      <dt>开车日和逛日交替</dt><dd>开车日 200～260 km；逛日只挪 80～150 km，景点集中放在这几天，也给前一天的坏天气兜底。顺时针最后一天约 360 km、反方向元旦约 310 km</dd>
       <dt>4 人怎么算</dt><dd>机票已付，不算。吃饭（每人每天约 4,000）、门票（每天约 1,000）按人算，共 9 天；租车（含 NOC 补偿）、油费（每车约 20,000）、高速费（每车约 13,800）4 人分；住宿是 4 位大人一晚的实价 ÷ 4</dd>
       <dt>不去美瑛白金青い池</dt><dd>冬天池面结冰盖雪，看不到蓝色的水，只有傍晚的点灯；去一趟要从旭川来回约 100 km，这次就没排</dd>
       <dt>看不到流冰</dt><dd>網走流冰平年 1/22 才来；紋別ガリンコ号 1 月中旬才开。網走的流氷館、紋別的 GIZA 一年四季都能摸到真的流冰</dd>
@@ -438,6 +431,7 @@ svg .pin:hover rect, svg .pin.on rect, svg .pin:focus-visible rect { stroke: var
   <footer>数据来源：Google Flights、Google Hotels、たびらいレンタカー，2026-12-04 查询；营业时间来自各设施网页和观光网站。距离和开车时间是按地图估的大约值，没有逐段核实。</footer>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* ===================== 数据 ===================== */
 // 地点：[名称, 经度, 纬度, 标签位置]；路线里以 ~ 开头的只是途经点，不画圆点和名字
@@ -538,7 +532,7 @@ function cwDays(s) {
       stops: [['6:15', '再去纳沙布岬', 'pro'], ['6:50', '日出（第二次机会）'], ['8:30', '回市区吃早饭、退房'], ['10:00', '国道 44 号往釧路，平直路', 'new'],
         ['11:30', '厚岸午饭吃牡蛎（道の駅コンキリエ，营业出发前确认）'], ['14:00', '到釧路：和商市場吃勝手丼'], ['15:30', '幣舞橋看日落（约 15:50）'], ['晚上', '炉端焼き']],
       notes: ['明天是最长的一天，今晚早点睡', '和商市場年初营业日没查到，出发前打电话'], stay: s[7] },
-    { date: '1/8（五）', title: '开车日：釧路 → 丹顶鹤 → 帯広 → 新千岁，飞回东京', km: '约 380 km，高速为主约 5.5 小时', route: ['kushiro', 'tsurui', 'akan', '~honbetsu', 'obihiro', '~tokachi', '~shimukappu', 'cts'],
+    { date: '1/8（五）', title: '开车日：釧路 → 丹顶鹤 → 帯広 → 新千岁，飞回东京', km: '约 360 km，高速为主约 5.5 小时', route: ['kushiro', 'tsurui', 'akan', '~honbetsu', 'obihiro', '~tokachi', '~shimukappu', 'cts'],
       stops: [['7:30', '釧路出发，北上鶴居村，平直路', 'new'], ['8:15', '鶴見台：丹顶鹤早上来吃饭，看 30 分钟'],
         ['9:15', '阿寒国際ツルセンター（グルス）：投食场看鹤', 'opt'], ['10:15', '道東道 阿寒IC → 本別 → 音更帯広IC（阿寒～本別一段免费）', 'new'],
         ['11:45', '帯広午饭吃豚丼，六花亭本店买点心'], ['13:15', '道東道 音更帯広IC → 千歳恵庭JCT。占冠～トマム一带是山区，趁天亮过', 'pro'],
@@ -558,7 +552,7 @@ function ccwDays(s) {
         ['13:30', '道東道 千歳恵庭JCT → 音更帯広IC。占冠～トマム一带是山区，老手开', 'pro'],
         ['16:00', '到帯広。超市买年夜饭、年越しそば和明天的早饭、午饭（元旦店多半休息）'], ['晚上', '泡十勝的モール温泉（植物性的褐色温泉）']],
       notes: ['山区那段在天黑（约 16:05）前开完', '大晦日超市多半提早关门，到了先去超市'], stay: s[0] },
-    { date: '1/1（五）', title: '开车日：初日の出 → 釧路 → 根室，傍晚到纳沙布岬', km: '约 260 km，约 4.5 小时', route: ['obihiro', '~honbetsu', 'akan', 'kushiro', 'akkeshi', 'nemuro', 'nosappu', 'nemuro'],
+    { date: '1/1（五）', title: '开车日：初日の出 → 釧路 → 根室，傍晚到纳沙布岬', km: '约 310 km（含纳沙布岬往返），约 5 小时', route: ['obihiro', '~honbetsu', 'akan', 'kushiro', 'akkeshi', 'nemuro', 'nosappu', 'nemuro'],
       stops: [['6:45', '帯広看初日の出（约 7:05），酒店附近找个开阔的地方'], ['8:30', '道東道 音更帯広IC → 阿寒IC（本別～阿寒一段免费）', 'new'],
         ['10:00', '阿寒国際ツルセンター（グルス）：丹顶鹤投食场，阿寒IC 下来约 15 分钟（元旦开不开出发前查）', 'opt'],
         ['11:00', '釧路：元旦和商市場多半休息，午饭吃前一天买的或便利店'], ['12:00', '国道 44 号往根室，平直路', 'new'],
@@ -584,7 +578,7 @@ function ccwDays(s) {
         ['12:00', '道の駅 おといねっぷ午饭（音威子府そば）'], ['13:00', '国道 40 号音中道路、名寄美深道路（免费）南下', 'new'],
         ['14:30', '到名寄，泡なよろ温泉サンピラー', 'opt'], ['晚上', '早点睡，明早看サンピラー，然后去动物园']],
       notes: ['オロロンライン冬天地吹雪多，起风就改走内陆的国道 40 号（豊富→幌延）', '旭川只能住 1 晚，这次干脆不住，住名寄'], stay: s[7] },
-    { date: '1/8（五）', title: '开车日：名寄 → 旭山動物園 → 新千岁，飞回东京', km: '约 260 km，高速为主约 3.5 小时', route: ['nayoro', '~shibetsu2', 'asahikawa', '~takikawa', '~iwamizawa', 'cts'],
+    { date: '1/8（五）', title: '开车日：名寄 → 旭山動物園 → 新千岁，飞回东京', km: '约 240 km，高速为主约 3.5 小时', route: ['nayoro', '~shibetsu2', 'asahikawa', '~takikawa', '~iwamizawa', 'cts'],
       stops: [['7:00', '天晴、零下 15 度以下的话，日出前后看看有没有サンピラー（光柱）', 'opt'], ['8:45', '名寄 → 士別剣淵IC → 旭川北IC', 'new'],
         ['10:30', '旭山動物園开园（冬季 10:30～15:30）'], ['11:00', 'ペンギンの散歩（往年 12 月中旬起，11:00、14:30，雪少会取消）'],
         ['13:30', '园内或旭川市区吃旭川拉面'], ['14:30', '道央道 旭川鷹栖IC → 新千歳空港IC（约 4,810）', 'new'],
@@ -639,7 +633,7 @@ const PLANS = [
     id: 'L4', name: '反方向 · 标准', badge: '先去最东', dates: DATES, len: LEN,
     pitch: '先东后北。帯広跨年 → 元旦开到根室，根室 2 晚 → 網走 → 紋別（GIZA）→ 稚内 2 晚 → 走日本海岸到名寄 → 最后一天去旭山動物園，回新千岁。',
     fly: FLY, car: NIPPON_P, cost: { ...BASE_P },
-    notesPlan: CAR_NOTE + ' 好处：最后一天能去旭山動物園，晚班机正好；GIZA 赶上 1/4 开门。缺点：元旦要开 260 km；1/3 網走连锁酒店基本满了，只剩温泉旅馆和民宿。',
+    notesPlan: CAR_NOTE + ' 好处：最后一天能去旭山動物園，晚班机正好；GIZA 赶上 1/4 开门。缺点：元旦要开约 310 km；1/3 網走连锁酒店基本满了，只剩温泉旅馆和民宿。',
     days: ccwDays([
       st('obihiro', 'ドーミーイン帯広（モール温泉）', 19778, true), st('nemuro', 'ホテルニューねむろ', 19200), st('nemuro', 'ホテルニューねむろ（连住）', 18200),
       st('abashiri', '温泉旅館もとよし', 30600, true), st('monbetsu', 'ホテルオホーツクパレス紋別', 18414),
@@ -661,17 +655,8 @@ const PLANS = [
 PLANS.forEach(p => { p.cost.stay = p.days.reduce((a, d) => a + (d.stay ? d.stay[2] : 0), 0) / PAX; });
 
 
-/* ---------- 地图范围 ---------- */
-const LON0 = 141.15, LAT1 = 45.65, SX = 129.7, SY = 190;   // 东经 141.15～146.1，北纬 42.5～45.65
-const COAST = [[141.94, 45.52], [142.05, 45.42], [142.15, 45.30], [142.30, 45.18], [142.42, 45.05], [142.58, 44.93], [142.75, 44.75],
-  [142.93, 44.58], [143.12, 44.47], [143.35, 44.35], [143.62, 44.22], [143.90, 44.15], [144.10, 44.08], [144.20, 44.12], [144.28, 44.03],
-  [144.45, 43.95], [144.66, 43.92], [144.85, 43.98], [144.99, 44.07], [145.15, 44.20], [145.32, 44.35], [145.34, 44.30], [145.25, 44.15],
-  [145.19, 44.02], [145.12, 43.85], [145.13, 43.66], [145.18, 43.50], [145.30, 43.36], [145.58, 43.345], [145.82, 43.39], [145.75, 43.34],
-  [145.52, 43.22], [145.25, 43.12], [145.05, 43.065], [144.85, 43.0], [144.50, 42.965], [144.38, 42.965], [144.10, 42.915],
-  [143.65, 42.68], [143.32, 42.28], [143.25, 41.92], [142.77, 42.16], [141.6, 42.63], [140.97, 42.32], [140.4, 42.6], [140.2, 42.8],
-  [140.4, 43.3], [141.0, 43.2], [141.3, 43.25], [141.52, 43.85], [141.63, 43.94], [141.70, 44.36], [141.78, 44.72], [141.75, 44.88],
-  [141.65, 45.05], [141.62, 45.30], [141.64, 45.45], [141.69, 45.41], [141.78, 45.38], [141.87, 45.45], [141.94, 45.52]];
-const SPIT = [[145.17, 43.58], [145.25, 43.605], [145.32, 43.595], [145.36, 43.56], [145.345, 43.525]];
+/* ---------- 每天的实际道路（OSRM，2026-12-05 生成，tools/routes_osrm.json） ---------- */
+const ROUTES = {"cts,~iwamizawa,~takikawa,asahikawa,~shibetsu2,nayoro":[[42.7901,141.6911],[42.8135,141.6799],[42.9155,141.7277],[42.9507,141.7155],[42.9671,141.6711],[43.0831,141.7513],[43.1931,141.7627],[43.2,141.78],[43.3059,141.8805],[43.4466,141.9172],[43.4517,141.8954],[43.5407,141.9216],[43.56,141.9102],[43.642,141.9497],[43.7012,142.0741],[43.7265,142.2179],[43.7686,142.2847],[43.77,142.3599],[43.8981,142.5127],[43.9618,142.447],[43.9854,142.4529],[44.0754,142.3911],[44.18,142.3999],[44.2689,142.3948],[44.3146,142.457],[44.3599,142.46]],"nayoro,otoineppu,horonobe,teshio,~sarobetsu,wakkanai":[[44.3599,142.46],[44.3614,142.4341],[44.4185,142.4006],[44.4356,142.3712],[44.4813,142.3669],[44.4961,142.3395],[44.5239,142.3262],[44.5888,142.3057],[44.6096,142.3105],[44.6472,142.264],[44.7091,142.275],[44.7286,142.257],[44.72,142.2599],[44.7384,142.1869],[44.7238,142.1722],[44.7478,142.1226],[44.7296,142.1134],[44.7322,142.0483],[44.7399,142.0398],[44.7985,142.068],[44.8498,142.0609],[44.8678,142.0469],[44.8956,141.9908],[44.8972,141.9177],[44.9299,141.869],[44.9327,141.8367],[44.9877,141.8256],[45.02,141.851],[44.9889,141.8262],[44.9699,141.7637],[44.8808,141.7427],[44.9229,141.7352],[44.9243,141.7225],[45.0848,141.6327],[45.0942,141.6587],[45.1139,141.659],[45.1243,141.6748],[45.1359,141.6941],[45.1334,141.7303],[45.1208,141.7463],[45.1278,141.7574],[45.2116,141.7343],[45.2396,141.7528],[45.2897,141.7233],[45.3201,141.7192],[45.3524,141.7367],[45.3952,141.7061],[45.3994,141.6843],[45.4098,141.68]],"wakkanai,soya,wakkanai":[[45.4098,141.68],[45.4098,141.6822],[45.4043,141.6824],[45.4018,141.6869],[45.3995,141.6844],[45.3963,141.6964],[45.3951,141.7064],[45.3951,141.7173],[45.3984,141.7371],[45.405,141.7498],[45.4027,141.7604],[45.4034,141.7839],[45.4053,141.795],[45.4097,141.8113],[45.4181,141.8327],[45.4277,141.8501],[45.4365,141.8615],[45.4509,141.8734],[45.4618,141.8792],[45.4645,141.8761],[45.4707,141.8736],[45.4772,141.8752],[45.4823,141.8798],[45.4859,141.8803],[45.4878,141.8786],[45.494,141.8794],[45.4967,141.886],[45.5018,141.8924],[45.5096,141.894],[45.511,141.8998],[45.5145,141.9035],[45.5151,141.9086],[45.5174,141.9125],[45.5179,141.9192],[45.5168,141.9248],[45.5223,141.936],[45.5203,141.9408],[45.5185,141.9424],[45.5214,141.9396],[45.5223,141.936],[45.5168,141.9248],[45.5179,141.9192],[45.5174,141.9125],[45.5151,141.9086],[45.5146,141.9036],[45.511,141.8998],[45.5096,141.894],[45.5018,141.8924],[45.4967,141.886],[45.494,141.8794],[45.4878,141.8786],[45.4859,141.8803],[45.4823,141.8798],[45.4772,141.8752],[45.4707,141.8736],[45.4645,141.8761],[45.4618,141.8792],[45.4509,141.8734],[45.4365,141.8615],[45.4277,141.8501],[45.4181,141.8327],[45.4093,141.8101],[45.405,141.7937],[45.4033,141.7842],[45.4026,141.7603],[45.405,141.75],[45.3983,141.7371],[45.3951,141.7175],[45.395,141.7065],[45.3962,141.6964],[45.3994,141.6843],[45.4018,141.6869],[45.4043,141.6824],[45.4098,141.6822],[45.4098,141.68]],"wakkanai,~soya,hamatonbetsu,esashi,omu,monbetsu":[[45.4098,141.68],[45.3995,141.6844],[45.3951,141.7173],[45.405,141.7498],[45.4053,141.795],[45.4181,141.8327],[45.4509,141.8734],[45.494,141.8794],[45.5096,141.894],[45.5203,141.9408],[45.507,141.9628],[45.4721,141.9741],[45.4496,142.0099],[45.427,142.0178],[45.4252,142.0295],[45.3987,142.0523],[45.3398,142.1666],[45.2802,142.2246],[45.2663,142.2345],[45.2339,142.2221],[45.2082,142.2304],[45.1515,142.3312],[45.1472,142.353],[45.1299,142.3603],[45.1254,142.3913],[45.0996,142.4336],[45.0269,142.5282],[44.9901,142.5392],[44.9597,142.577],[44.9403,142.5795],[44.9288,142.5702],[44.866,142.6445],[44.8407,142.654],[44.826,142.6808],[44.7681,142.7274],[44.6304,142.9131],[44.5799,142.9597],[44.5109,143.0715],[44.488,143.0737],[44.4883,143.0929],[44.4535,143.1794],[44.3936,143.2899],[44.3777,143.303],[44.36,143.35]],"monbetsu,saroma,abashiri":[[44.36,143.35],[44.3616,143.3538],[44.3558,143.3592],[44.3512,143.3559],[44.3361,143.3641],[44.3297,143.361],[44.3073,143.4098],[44.2941,143.4212],[44.29,143.4354],[44.256,143.4752],[44.2448,143.4972],[44.2446,143.5098],[44.2309,143.5353],[44.2155,143.601],[44.2109,143.6087],[44.1971,143.6002],[44.178,143.658],[44.1666,143.6672],[44.1561,143.6874],[44.1458,143.6939],[44.1338,143.7171],[44.1119,143.7219],[44.0936,143.7329],[44.0908,143.7674],[44.0965,143.7817],[44.0945,143.8065],[44.1066,143.8404],[44.1002,143.8566],[44.0983,143.8858],[44.0812,143.9157],[44.0798,143.942],[44.0949,143.9587],[44.1304,143.9745],[44.1319,143.9643],[44.1395,143.9621],[44.1448,143.9288],[44.1395,143.9621],[44.1318,143.9647],[44.1294,144.007],[44.1158,144.068],[44.1242,144.0942],[44.1084,144.1281],[44.0953,144.1258],[44.0877,144.1108],[44.0289,144.0957],[44.02,144.0988],[44.012,144.1132],[44.011,144.1658],[43.9997,144.176],[44.0075,144.1895],[44.0075,144.2128],[44.0132,144.2181],[44.0144,144.2386],[44.0201,144.249],[44.0199,144.27]],"abashiri,shari,konpoku,shibetsu,nemuro,nosappu,nemuro":[[44.0199,144.27],[44.0187,144.2839],[43.9836,144.2964],[43.9689,144.3179],[43.9333,144.4537],[43.9116,144.4584],[43.9146,144.5278],[43.8968,144.5733],[43.9007,144.66],[43.91,144.66],[43.9007,144.66],[43.9016,144.6808],[43.8877,144.7028],[43.8886,144.7364],[43.8407,144.789],[43.7646,144.7924],[43.7546,144.8175],[43.7499,144.9037],[43.7385,144.9228],[43.7531,144.9108],[43.7583,144.9211],[43.7709,144.9194],[43.7861,144.8981],[43.7925,144.8945],[43.7709,144.9194],[43.7583,144.9211],[43.7531,144.9108],[43.7376,144.9189],[43.694,145.1122],[43.66,145.1299],[43.6277,145.1782],[43.6137,145.1796],[43.5863,145.2118],[43.3862,145.2876],[43.3598,145.2694],[43.3662,145.2224],[43.3522,145.2155],[43.3045,145.2134],[43.2461,145.2516],[43.2296,145.2517],[43.2459,145.2898],[43.262,145.4135],[43.2576,145.4495],[43.2697,145.474],[43.2666,145.4932],[43.3089,145.5357],[43.3299,145.5801],[43.3339,145.5938],[43.3234,145.6526],[43.3393,145.7491],[43.3667,145.8013],[43.3852,145.8157],[43.3667,145.8013],[43.3393,145.7493],[43.3234,145.6526],[43.3338,145.5939],[43.3299,145.5801]],"nemuro,nosappu,nemuro,shunkunitai,nemuro":[[43.3299,145.5801],[43.3292,145.5828],[43.3339,145.5938],[43.3303,145.5977],[43.3294,145.6068],[43.3259,145.6118],[43.3227,145.6326],[43.3234,145.6526],[43.3283,145.6726],[43.3284,145.6873],[43.3308,145.6993],[43.3367,145.7068],[43.3368,145.7234],[43.3412,145.7399],[43.3393,145.7491],[43.3621,145.7872],[43.3667,145.8013],[43.3787,145.8051],[43.3855,145.8128],[43.3852,145.8157],[43.3855,145.8128],[43.3787,145.8051],[43.3667,145.8013],[43.3621,145.7872],[43.3393,145.7493],[43.3412,145.7399],[43.3368,145.7234],[43.3367,145.7068],[43.3308,145.6993],[43.3284,145.6873],[43.3283,145.6726],[43.3234,145.6526],[43.3227,145.6326],[43.3259,145.6118],[43.3294,145.6068],[43.3303,145.5977],[43.3338,145.5939],[43.3291,145.5828],[43.3299,145.5801],[43.3283,145.5808],[43.3089,145.5357],[43.2975,145.5239],[43.2936,145.5159],[43.2782,145.5053],[43.273,145.4979],[43.2668,145.4938],[43.2665,145.4851],[43.2756,145.465],[43.2821,145.4395],[43.2748,145.4677],[43.2705,145.4735],[43.2665,145.4851],[43.2666,145.4932],[43.2782,145.5053],[43.2936,145.5159],[43.2975,145.5239],[43.3089,145.5357],[43.3283,145.5807],[43.3299,145.5801]],"nemuro,nosappu,nemuro,akkeshi,kushiro":[[43.3299,145.5801],[43.3339,145.5938],[43.3234,145.6526],[43.3393,145.7491],[43.3667,145.8013],[43.3852,145.8157],[43.3667,145.8013],[43.3393,145.7493],[43.3234,145.6526],[43.3338,145.5939],[43.3299,145.5801],[43.3089,145.5357],[43.2665,145.493],[43.2697,145.474],[43.2576,145.4495],[43.262,145.4135],[43.2459,145.2898],[43.219,145.2198],[43.228,145.1947],[43.2141,145.1246],[43.1548,145.0584],[43.129,145.0105],[43.1042,144.9486],[43.1048,144.8744],[43.0765,144.8383],[43.05,144.85],[43.0618,144.8223],[43.0565,144.7484],[43.0169,144.7238],[43.0172,144.6603],[43.0052,144.6254],[42.9804,144.5969],[42.9835,144.5532],[42.9769,144.5317],[42.9487,144.4975],[42.9673,144.4375],[42.9673,144.3951],[42.9798,144.38]],"kushiro,tsurui,akan,~honbetsu,obihiro,~tokachi,~shimukappu,cts":[[42.9798,144.38],[42.9897,144.3885],[43.0023,144.3604],[43.0129,144.3569],[43.0168,144.33],[43.0542,144.2949],[43.067,144.2991],[43.0712,144.3196],[43.1224,144.3293],[43.174,144.3255],[43.1897,144.3128],[43.23,144.32],[43.2354,144.3247],[43.2445,144.311],[43.2708,144.2564],[43.2547,144.2237],[43.2539,144.1828],[43.2479,144.1771],[43.2154,144.1924],[43.1967,144.1793],[43.1994,144.1458],[43.16,144.1567],[43.1123,144.1244],[43.1004,144.1286],[43.0796,144.1744],[43.076,144.1542],[43.0868,144.133],[43.0755,144.0746],[43.0793,143.9568],[43.0887,143.9242],[43.0767,143.8905],[43.1226,143.678],[43.1036,143.6062],[43.1199,143.6102],[43.1111,143.5973],[43.1092,143.5466],[43.0262,143.4529],[43.0237,143.4386],[42.928,143.4297],[42.9258,143.3924],[42.9102,143.3572],[42.9211,143.3322],[42.9155,143.251],[42.932,143.2041],[42.92,143.1999],[42.9314,143.1961],[42.918,143.0007],[42.9631,142.8993],[43.0091,142.8928],[43.0101,142.8798],[42.9943,142.8549],[43.0364,142.787],[43.0597,142.7792],[43.0707,142.7507],[43.0423,142.6615],[43.0539,142.6419],[43.0539,142.5808],[43.0663,142.5339],[43.0432,142.5293],[43.054,142.4854],[43.0421,142.4596],[43.0236,142.4474],[43.0054,142.4057],[43.0292,142.3997],[43.003,142.407],[42.9793,142.3973],[42.9755,142.4115],[42.9513,142.31],[42.9543,142.244],[42.9392,142.2112],[42.9176,142.1917],[42.9363,142.0987],[42.9331,142.0462],[42.9174,142.0341],[42.9055,142.0055],[42.9184,141.9531],[42.914,141.9139],[42.8956,141.8665],[42.8926,141.7906],[42.877,141.741],[42.8819,141.7104],[42.861,141.7096],[42.8135,141.68],[42.7901,141.6911]],"cts,~shimukappu,~tokachi,obihiro":[[42.7901,141.6911],[42.8135,141.6799],[42.861,141.7096],[42.8827,141.7099],[42.8774,141.7435],[42.8923,141.7885],[42.8956,141.8665],[42.914,141.9139],[42.9184,141.9531],[42.9055,142.0055],[42.9174,142.0341],[42.9331,142.0462],[42.9363,142.0987],[42.9177,142.1917],[42.9389,142.2105],[42.9543,142.244],[42.9513,142.31],[42.98,142.4082],[42.9755,142.4115],[42.9793,142.3973],[43.003,142.407],[43.0292,142.3997],[43.003,142.407],[42.9793,142.3973],[42.9755,142.4115],[43.0042,142.4137],[43.0652,142.5258],[43.0525,142.5857],[43.0529,142.6428],[43.0431,142.6672],[43.0707,142.7507],[43.0602,142.7787],[43.0361,142.7874],[42.9953,142.8561],[43.0101,142.8798],[43.0091,142.8928],[42.9631,142.8993],[42.918,143.0007],[42.9315,143.1961],[42.92,143.1999]],"obihiro,~honbetsu,akan,kushiro,akkeshi,nemuro,nosappu,nemuro":[[42.92,143.1999],[42.9321,143.204],[42.9156,143.2511],[42.9211,143.3322],[42.9102,143.3572],[42.9258,143.3924],[42.928,143.4297],[43.0237,143.4386],[43.0262,143.4529],[43.1092,143.5466],[43.1111,143.5973],[43.1199,143.6102],[43.1036,143.6062],[43.1226,143.678],[43.0767,143.8913],[43.0887,143.9242],[43.0794,143.9553],[43.0776,144.0641],[43.0852,144.0519],[43.098,144.0682],[43.1262,144.0795],[43.1238,144.1164],[43.1039,144.1187],[43.1004,144.1286],[43.0734,144.2004],[43.0747,144.2384],[43.0656,144.2757],[43.0511,144.3045],[43.0169,144.3301],[43.0129,144.3569],[43.0023,144.3604],[42.9897,144.3885],[42.9798,144.38],[42.9673,144.3951],[42.9673,144.4375],[42.9487,144.4975],[42.9769,144.5317],[42.9835,144.5532],[42.9804,144.5969],[43.0052,144.6254],[43.0172,144.6603],[43.0169,144.7238],[43.0565,144.7484],[43.0618,144.8223],[43.05,144.85],[43.0765,144.8383],[43.1048,144.8744],[43.1042,144.9486],[43.129,145.0105],[43.1548,145.0584],[43.214,145.1244],[43.228,145.1947],[43.219,145.2198],[43.2458,145.2893],[43.256,145.3588],[43.2531,145.3797],[43.262,145.414],[43.2575,145.4489],[43.2697,145.4736],[43.2665,145.493],[43.3089,145.5357],[43.3299,145.5801],[43.3339,145.5938],[43.3234,145.6526],[43.3393,145.7491],[43.3667,145.8013],[43.3852,145.8157],[43.3667,145.8013],[43.3393,145.7493],[43.3234,145.6526],[43.3338,145.5939],[43.3299,145.5801]],"nemuro,nosappu,nemuro,shibetsu,konpoku,shari,abashiri":[[43.3299,145.5801],[43.3339,145.5938],[43.3234,145.6526],[43.3393,145.7491],[43.3667,145.8013],[43.3852,145.8157],[43.3667,145.8013],[43.3393,145.7493],[43.3234,145.6526],[43.3338,145.5939],[43.3299,145.5801],[43.3089,145.5357],[43.2666,145.4932],[43.2697,145.474],[43.2576,145.4495],[43.262,145.4135],[43.2459,145.2898],[43.2296,145.2517],[43.2461,145.2516],[43.3045,145.2134],[43.3522,145.2155],[43.3662,145.2224],[43.3598,145.2694],[43.3862,145.2876],[43.5862,145.2119],[43.6137,145.1796],[43.6277,145.1782],[43.66,145.1299],[43.694,145.1122],[43.7376,144.9189],[43.7531,144.9108],[43.7583,144.9211],[43.7709,144.9194],[43.7861,144.8981],[43.7925,144.8945],[43.7709,144.9194],[43.7583,144.9211],[43.7531,144.9108],[43.7385,144.9228],[43.7499,144.9037],[43.7546,144.8175],[43.7646,144.7924],[43.8407,144.789],[43.8886,144.7364],[43.8877,144.7028],[43.9016,144.6808],[43.9007,144.66],[43.91,144.66],[43.9007,144.66],[43.8968,144.5733],[43.9146,144.5278],[43.9116,144.4584],[43.9333,144.4537],[43.9688,144.3178],[43.9836,144.2963],[44.0186,144.2838],[44.0199,144.27]],"abashiri,saroma,monbetsu":[[44.0199,144.27],[44.0201,144.249],[44.0144,144.2386],[44.0132,144.2181],[44.0075,144.2128],[44.0075,144.1895],[43.9997,144.176],[44.011,144.1658],[44.012,144.1132],[44.02,144.0988],[44.0289,144.0957],[44.0877,144.1108],[44.0953,144.1258],[44.1084,144.1281],[44.1242,144.0942],[44.1158,144.068],[44.1294,144.007],[44.1318,143.9647],[44.1395,143.9621],[44.1448,143.9288],[44.1395,143.9621],[44.1319,143.9643],[44.1304,143.9745],[44.0949,143.9587],[44.0798,143.942],[44.0812,143.9157],[44.0983,143.8858],[44.1002,143.8566],[44.1066,143.8404],[44.0945,143.8065],[44.0965,143.7817],[44.0908,143.7674],[44.0936,143.7329],[44.1119,143.7219],[44.1338,143.7171],[44.1458,143.6939],[44.1561,143.6874],[44.1666,143.6672],[44.178,143.658],[44.1971,143.6002],[44.2109,143.6087],[44.2155,143.601],[44.2307,143.5357],[44.2446,143.5098],[44.2448,143.4972],[44.256,143.4752],[44.29,143.4354],[44.2941,143.4212],[44.3073,143.4098],[44.326,143.3714],[44.3304,143.3728],[44.3452,143.3568],[44.3549,143.3579],[44.36,143.35]],"monbetsu,omu,esashi,hamatonbetsu,soya,wakkanai":[[44.36,143.35],[44.3777,143.303],[44.3936,143.2899],[44.4535,143.1794],[44.4883,143.0929],[44.488,143.0737],[44.5109,143.0715],[44.5799,142.9597],[44.6304,142.9131],[44.7681,142.7274],[44.826,142.6808],[44.8407,142.654],[44.866,142.6445],[44.9288,142.5702],[44.9403,142.5795],[44.9597,142.577],[44.9901,142.5392],[45.0269,142.5282],[45.0996,142.4336],[45.1254,142.3913],[45.1299,142.3603],[45.1472,142.353],[45.1515,142.3312],[45.2082,142.2304],[45.2339,142.2221],[45.2663,142.2345],[45.2802,142.2246],[45.3398,142.1666],[45.3987,142.0523],[45.4252,142.0295],[45.427,142.0178],[45.4496,142.0099],[45.4721,141.9739],[45.507,141.9628],[45.5203,141.9408],[45.5096,141.894],[45.494,141.8794],[45.4509,141.8734],[45.4181,141.8327],[45.405,141.7937],[45.405,141.75],[45.3951,141.7175],[45.3994,141.6843],[45.4098,141.68]],"wakkanai,~sarobetsu,teshio,horonobe,otoineppu,nayoro":[[45.4098,141.68],[45.3995,141.6844],[45.3953,141.7062],[45.3525,141.7368],[45.3202,141.7194],[45.2896,141.7235],[45.2397,141.7529],[45.2116,141.7343],[45.1278,141.7574],[45.1208,141.7463],[45.1334,141.7305],[45.1359,141.6941],[45.1243,141.6748],[45.1139,141.659],[45.0942,141.6587],[45.0848,141.6327],[44.9243,141.7225],[44.923,141.7353],[44.8808,141.7427],[44.9699,141.7637],[44.989,141.826],[45.02,141.851],[44.9877,141.8257],[44.9327,141.8367],[44.9299,141.869],[44.8972,141.9177],[44.8956,141.9908],[44.8678,142.0469],[44.8498,142.0609],[44.7985,142.068],[44.7399,142.0398],[44.7322,142.0483],[44.7296,142.1134],[44.7478,142.1226],[44.7238,142.1722],[44.7384,142.1869],[44.72,142.2599],[44.7286,142.257],[44.7091,142.275],[44.6472,142.264],[44.6096,142.3105],[44.5888,142.3057],[44.5239,142.3262],[44.4961,142.3395],[44.4812,142.367],[44.4361,142.3711],[44.4185,142.4006],[44.3614,142.4341],[44.3599,142.46]],"nayoro,~shibetsu2,asahikawa,~takikawa,~iwamizawa,cts":[[44.3599,142.46],[44.3146,142.457],[44.2689,142.3948],[44.18,142.3999],[44.0754,142.3911],[43.9854,142.4529],[43.9618,142.447],[43.8981,142.5127],[43.77,142.3599],[43.7686,142.2847],[43.7264,142.2179],[43.7027,142.0774],[43.642,141.9497],[43.56,141.9102],[43.5408,141.9218],[43.4517,141.8956],[43.4498,141.9188],[43.3059,141.881],[43.2,141.78],[43.1931,141.763],[43.0831,141.7513],[42.9671,141.6711],[42.9507,141.7155],[42.9155,141.7277],[42.8138,141.6801],[42.7901,141.6911]]};
 
 /* SPOTS-BEGIN */
 const SPOTS = [{"name":"砂川ハイウェイオアシス","lat":43.5237,"lon":141.92999,"kind":"go","what":"道央道砂川SA 旁的大服务区，空知的点心和特产","when":"反方向 1/8（旭山動物園之后回千歳，道央道上，不绕）；顺时针 12/31 路过，13:00 取车到砂川约 15:00 前后，赶不上 15:00 关门","note":"1/1 整馆休（12/31 开到 15:00），只能用厕所；1/2 起冬季 9:00～17:00","mq":"砂川ハイウェイオアシス","iq":"砂川ハイウェイオアシス","file":"Sunagawa Service Area Kudari Highway Oasis 20190628.jpg","credit":"耕太郎 on Wikitravel，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Sunagawa_Service_Area_Kudari_Highway_Oasis_20190628.jpg/960px-Sunagawa_Service_Area_Kudari_Highway_Oasis_20190628.jpg"},
@@ -779,20 +764,12 @@ const SPOTS = [{"name":"砂川ハイウェイオアシス","lat":43.5237,"lon":1
   {"name":"白ひげの滝（美瑛）","lat":43.47458,"lon":142.63919,"kind":"skip","what":"从崖壁渗出的瀑布落进蓝色河水，冬天有点灯","when":"不顺路：旭川往返约 100 km","note":"点灯傍晚到 21:00；停车场约 22 台，冬天地面结冰、桥上风大","mq":"白ひげの滝 美瑛","iq":"白ひげの滝 冬","file":"","credit":"","img":""},
   {"name":"砂澤ビッキ記念館（音威子府）","lat":44.73765,"lon":142.19605,"kind":"skip","what":"雕刻家砂澤ビッキ的美术馆","when":"顺时针 1/1、反方向 1/7 路过音威子府","note":"只在 4/26～10/31 开，冬天关","mq":"エコミュージアムおさしまセンター","iq":"砂澤ビッキ記念館","file":"","credit":"","img":""},
   {"name":"クッチャロ湖（浜頓別）","lat":45.13,"lon":142.33,"kind":"skip","what":"拉姆萨尔湿地，天鹅中途停留地","when":"顺时针 1/3、反方向 1/5 路过","note":"冬天湖面几乎全冻，天鹅少，3～4 月才多","mq":"クッチャロ湖","iq":"クッチャロ湖 白鳥","file":"","credit":"","img":""}];
-/* ---------- 景点：地图标点、悬停卡片、列表 ---------- */
+/* ---------- 景点：地图标点、弹出卡片、列表 ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const KIND = { go: '比较稳', luck: '看运气', ski: '滑雪场', skip: '1 月初不建议' };
 const gmap = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const gimg = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
 let showSpots = true, showSki = true;
-function spotPins() {
-  return SPOTS.map((p, i) => {
-    if (p.kind === 'ski' ? !showSki : !showSpots) return '';
-    const [x, y] = pj(p.lon, p.lat);
-    if (p.kind === 'ski') return `<g class="pin ski" data-spot="${i}" tabindex="0" role="button" aria-label="滑雪场 ${i + 1} ${esc(p.name)}"><path d="M${x} ${y - 9}L${x + 8.5} ${y + 6}H${x - 8.5}Z"/><text x="${x}" y="${y + 4.3}" text-anchor="middle">${i + 1}</text></g>`;
-    return `<g class="pin ${p.kind}" data-spot="${i}" tabindex="0" role="button" aria-label="景点 ${i + 1} ${esc(p.name)}"><rect x="${x - 6.5}" y="${y - 6.5}" width="13" height="13" rx="2" transform="rotate(45 ${x} ${y})"/><text x="${x}" y="${y + 3.3}" text-anchor="middle">${i + 1}</text></g>`;
-  }).join('');
-}
 function spotInner(p, i) {
   return `${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="noimg">没找到可用的照片，点下面「看照片」</div>'}
   <div class="spot-body"><h4><span class="num ${p.kind}">${i + 1}</span>${esc(p.name)}</h4><p class="kind">${KIND[p.kind]}</p><p>${esc(p.what)}</p>
@@ -800,52 +777,24 @@ function spotInner(p, i) {
   <p class="links"><a href="${gmap(p.mq)}" target="_blank" rel="noopener">Google 地图</a><a href="${gimg(p.iq)}" target="_blank" rel="noopener">看照片</a></p>
   ${p.credit ? `<p class="credit">图：${esc(p.credit)}</p>` : ''}</div>`;
 }
+// 地图上的标点：景点是菱形，滑雪场是三角；鼠标移上去或点一下弹出卡片
+function renderSpots(layer) {
+  layer.clearLayers();
+  SPOTS.forEach((p, i) => {
+    if (p.kind === 'ski' ? !showSki : !showSpots) return;
+    const icon = L.divIcon({ className: 'pin-wrap', html: `<div class="pin ${p.kind}"><span>${i + 1}</span></div>`, iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -8] });
+    const m = L.marker([p.lat, p.lon], { icon, title: p.name, riseOnHover: true });
+    m.bindPopup(() => spotInner(p, i), { className: 'spot-popup', maxWidth: 290, minWidth: 260, autoPanPadding: [16, 16] });
+    m.on('mouseover', () => m.openPopup());
+    layer.addLayer(m);
+  });
+}
 ['go', 'luck', 'ski', 'skip'].forEach(k => {
   document.getElementById('spots-' + k).innerHTML = SPOTS.map((p, i) => [p, i]).filter(([p]) => p.kind === k)
     .map(([p, i]) => `<article class="card spot" id="spot-${i + 1}">${spotInner(p, i)}</article>`).join('');
 });
-const pop = document.getElementById('spot-pop');
-const mapEl = document.getElementById('map');
-let popTimer = null, popPinned = false, popIdx = -1;
-function openPop(i, g) {
-  clearTimeout(popTimer);
-  if (popIdx !== i) { pop.innerHTML = spotInner(SPOTS[i], i); popIdx = i; }
-  pop.hidden = false;
-  const box = pop.parentElement.getBoundingClientRect(), r = g.getBoundingClientRect();
-  const w = pop.offsetWidth, ht = pop.offsetHeight;
-  let x = r.right - box.left + 10;
-  if (x + w > box.width) x = r.left - box.left - w - 10;
-  if (x < 0) x = Math.max(6, (box.width - w) / 2);
-  const y = Math.max(6, Math.min(r.top - box.top - 30, box.height - ht - 6));
-  pop.style.left = x + 'px'; pop.style.top = y + 'px';
-  mapEl.querySelectorAll('.pin.on').forEach(e => e.classList.remove('on'));
-  g.classList.add('on');
-}
-function closePop() {
-  clearTimeout(popTimer); pop.hidden = true; popPinned = false;
-  mapEl.querySelectorAll('.pin.on').forEach(e => e.classList.remove('on'));
-}
-const laterClose = () => { if (!popPinned) { clearTimeout(popTimer); popTimer = setTimeout(closePop, 250); } };
-mapEl.addEventListener('mouseover', e => { const g = e.target.closest('.pin'); if (g && !popPinned) openPop(+g.dataset.spot, g); });
-mapEl.addEventListener('mouseout', e => { if (e.target.closest('.pin')) laterClose(); });
-mapEl.addEventListener('focusin', e => { const g = e.target.closest('.pin'); if (g && !popPinned) openPop(+g.dataset.spot, g); });
-mapEl.addEventListener('focusout', e => { if (e.target.closest('.pin')) laterClose(); });
-function pinClick(g) {
-  const i = +g.dataset.spot;
-  if (popPinned && popIdx === i) closePop(); else { popPinned = true; openPop(i, g); }
-}
-mapEl.addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) pinClick(g); });
-mapEl.addEventListener('keydown', e => { const g = e.target.closest('.pin'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pinClick(g); } });
-pop.addEventListener('mouseenter', () => clearTimeout(popTimer));
-pop.addEventListener('mouseleave', laterClose);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
-document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#spot-pop') && !e.target.closest('.pin')) closePop(); });
-document.getElementById('spot-toggle').addEventListener('change', e => {
-  showSpots = e.target.checked; closePop(); show((location.hash.slice(1) || 'l1').toUpperCase());
-});
-document.getElementById('ski-toggle').addEventListener('change', e => {
-  showSki = e.target.checked; closePop(); show((location.hash.slice(1) || 'l1').toUpperCase());
-});
+document.getElementById('spot-toggle').addEventListener('change', e => { showSpots = e.target.checked; renderSpots(spotLayer); });
+document.getElementById('ski-toggle').addEventListener('change', e => { showSki = e.target.checked; renderSpots(spotLayer); });
 /* SPOTS-END */
 /* ===================== 渲染 ===================== */
 const $ = s => document.querySelector(s);
@@ -856,51 +805,72 @@ const dayColor = i => `var(--d${i + 1})`;
 const catColor = i => `var(--d${i + 1})`;
 const shortDate = s => s.replace(/（.）/, '');
 
-const pj = (lon, lat) => [(lon - LON0) * SX, (LAT1 - lat) * SY];
-const pt = id => pj(PLACES[id][1], PLACES[id][2]);
-const pts = arr => arr.map(a => pj(a[0], a[1]).map(v => v.toFixed(1)).join(',')).join(' ');
-function ellipse(lon, lat, rx, ry, rot = 0) {
-  const [x, y] = pj(lon, lat);
-  return `<ellipse class="lake" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})"/>`;
-}
-function label(id, big) {
-  const [name, , , pos] = PLACES[id];
-  const [x, y] = pt(id);
-  const o = big ? 13 : 9;
-  const m = { t: [0, -o - 4, 'middle'], b: [0, o + 15, 'middle'], l: [-o - 3, 6, 'end'], r: [o + 3, 6, 'start'], tl: [o, -o - 4, 'end'] }[pos];
-  return `<text class="lbl ${big ? 'big' : ''}" x="${x + m[0]}" y="${y + m[1]}" text-anchor="${m[2]}">${name}</text>`;
-}
+/* ---------- 地图（Leaflet + 国土地理院淡色地图，路线是 OSRM 算的实际道路） ---------- */
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const map = L.map('map', { zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: true });
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+  maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a> · 路线 <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a>/OpenStreetMap',
+}).addTo(map);
+map.on('focus', () => map.scrollWheelZoom.enable());
+map.on('blur', () => map.scrollWheelZoom.disable());
+const routeLayer = L.layerGroup().addTo(map);
+const placeLayer = L.layerGroup().addTo(map);
+const spotLayer = L.layerGroup().addTo(map);
+let curPlan = null, curDay = 0, lines = [];
 
+function routeLine(d) {
+  const g = ROUTES[d.route.join(',')];
+  return g || d.route.map(r => { const p = PLACES[r.replace('~', '')]; return [p[2], p[1]]; });
+}
 function renderMap(plan) {
-  let s = `<rect class="sea" width="642" height="600"/>`;
-  s += `<polygon class="land" points="${pts(COAST)}"/>`;
-  s += `<polyline class="spit-edge" points="${pts(SPIT)}"/><polyline class="spit" points="${pts(SPIT)}"/>`;
-  s += ellipse(143.86, 44.13, 15, 5, -18) + ellipse(142.33, 45.13, 5, 4);
-  s += `<text class="sea-label" x="400" y="200">オホーツク海</text><text class="sea-label" x="430" y="585">太 平 洋</text>`;
-  const km50 = 50 / 79.9 * SX;
-  s += `<line class="scale" x1="${620 - km50}" y1="40" x2="620" y2="40"/><line class="scale" x1="${620 - km50}" y1="34" x2="${620 - km50}" y2="46"/><line class="scale" x1="620" y1="34" x2="620" y2="46"/><text class="scale-t" x="${620 - km50 / 2}" y="28" text-anchor="middle">50 km</text>`;
-  plan.days.forEach((d, i) => {
-    const p = d.route.map(r => pt(r.replace('~', '')).map(v => v.toFixed(1)).join(',')).join(' ');
-    s += `<polyline class="route" data-day="${i}" points="${p}" stroke="${dayColor(i)}"${d.train ? ' stroke-dasharray="2 9"' : ''}/>`;
+  routeLayer.clearLayers(); placeLayer.clearLayers();
+  lines = plan.days.map((d, i) => {
+    const color = cssVar(`--d${i + 1}`);
+    const casing = L.polyline(routeLine(d), { color: '#fff', weight: 8, opacity: .85, interactive: false });
+    const line = L.polyline(routeLine(d), { color, weight: 5, opacity: .95, lineJoin: 'round' });
+    line.bindTooltip(`第 ${i + 1} 天 ${shortDate(d.date)}`, { sticky: true });
+    line.on('click', () => selectDay(i, true));
+    routeLayer.addLayer(casing).addLayer(line);
+    return { line, casing };
   });
   const nights = {}; plan.days.forEach((d, i) => { if (d.stay) (nights[d.stay[0]] ||= []).push(i + 1); });
   const seen = new Set(Object.keys(nights));
   plan.days.forEach(d => d.route.forEach(r => { if (!r.startsWith('~')) seen.add(r); }));
-  let marks = '', labels = '';
   seen.forEach(id => {
-    const [x, y] = pt(id);
+    const [name, lon, lat] = PLACES[id];
     if (nights[id]) {
-      marks += `<circle class="night" cx="${x}" cy="${y}" r="${nights[id].length > 1 ? 17 : 11}"/><text class="night-num" x="${x}" y="${y + 4.5}" text-anchor="middle">${nights[id].join('·')}</text>`;
-      labels += label(id, true);
+      const txt = nights[id].join('·');
+      const icon = L.divIcon({ className: 'pin-wrap', html: `<div class="night">${txt}</div>`, iconSize: [txt.length > 1 ? 34 : 24, 24], iconAnchor: [txt.length > 1 ? 17 : 12, 12] });
+      placeLayer.addLayer(L.marker([lat, lon], { icon, zIndexOffset: 500 }).bindTooltip(name, { permanent: true, direction: 'right', offset: [12, 0], className: 'place-lbl big' }));
     } else {
       const big = ['cts', 'nosappu', 'soya'].includes(id);
-      marks += `<circle class="stop" cx="${x}" cy="${y}" r="${big ? 7 : 5}"/>`;
-      labels += label(id, big);
+      const m = L.circleMarker([lat, lon], { radius: big ? 6 : 4.5, color: cssVar('--fg'), weight: 2, fillColor: '#fff', fillOpacity: 1 });
+      placeLayer.addLayer(m.bindTooltip(name, { permanent: big, direction: 'right', offset: [6, 0], className: 'place-lbl' + (big ? ' big' : '') }));
     }
   });
-  $('#map').innerHTML = s + marks + labels + spotPins();
-  $('#daykey').innerHTML = plan.days.map((d, i) =>
+  $('#daykey').innerHTML = `<button data-day="all">全程</button>` + plan.days.map((d, i) =>
     `<button data-day="${i}" style="color:${dayColor(i)}"><i style="background:${dayColor(i)}"></i><span style="color:var(--fg)">第 ${i + 1} 天 ${shortDate(d.date)}</span></button>`).join('');
+}
+function fitAll() {
+  map.fitBounds(L.featureGroup(lines.map(l => l.line)).getBounds(), { padding: [24, 24] });
+}
+// 选一天：地图上突出这一天的路线并缩放过去，下面只显示这一天的行程
+function selectDay(i, zoom) {
+  curDay = i;
+  lines.forEach((l, k) => {
+    const on = k === i;
+    l.line.setStyle({ opacity: on ? 1 : .22, weight: on ? 7 : 4 });
+    l.casing.setStyle({ opacity: on ? .9 : .3 });
+    if (on) { l.casing.bringToFront(); l.line.bringToFront(); }
+  });
+  document.querySelectorAll('#daykey button').forEach(b => b.classList.toggle('on', b.dataset.day === String(i)));
+  if (zoom) map.fitBounds(lines[i].line.getBounds(), { padding: [36, 36], maxZoom: 11 });
+  renderDay(curPlan, i);
+}
+function showAll() {
+  lines.forEach(l => { l.line.setStyle({ opacity: .95, weight: 5 }); l.casing.setStyle({ opacity: .85 }); });
+  document.querySelectorAll('#daykey button').forEach(b => b.classList.toggle('on', b.dataset.day === 'all'));
+  fitAll();
 }
 
 function renderSummary(plan) {
@@ -917,19 +887,22 @@ function renderSummary(plan) {
     ${plan.notesPlan ? `<p class="muted" style="font-size:12.5px;margin:8px 0 0">${plan.notesPlan}</p>` : ''}`;
 }
 
-function renderDays(plan) {
-  $('#days').innerHTML = plan.days.map((d, i) => {
-    const stops = d.stops.map(([t, txt, tag]) => {
-      const tg = tag === 'pro' ? '<span class="tag pro">老手开</span>' : tag === 'new' ? '<span class="tag new">新手可练</span>' : tag === 'opt' ? '<span class="tag opt">可选</span>' : '';
-      return `<li><span class="t num">${t}</span><span>${txt}${tg}</span></li>`;
-    }).join('');
-    const notes = d.notes ? `<div class="note"><ul>${d.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : '';
-    const stay = d.stay ? `<div class="stay"><span class="k">住</span><span>${PLACES[d.stay[0]][0]} · ${d.stay[1]}</span>${d.stay[3] ? '<span class="onsen">温泉</span>' : ''}<span class="p num">${yen(d.stay[2])}<small> / 4 人${d.stay[4] ? '（估）' : ''}</small></span></div>`
-      : `<div class="stay"><span class="k">回</span><span>当天飞回东京</span></div>`;
-    return `<article class="day" data-day="${i}" style="--dc:${dayColor(i)}" tabindex="0">
+function renderDay(plan, i) {
+  const d = plan.days[i], n = plan.days.length;
+  const stops = d.stops.map(([t, txt, tag]) => {
+    const tg = tag === 'pro' ? '<span class="tag pro">老手开</span>' : tag === 'new' ? '<span class="tag new">新手可练</span>' : tag === 'opt' ? '<span class="tag opt">可选</span>' : '';
+    return `<li><span class="t num">${t}</span><span>${txt}${tg}</span></li>`;
+  }).join('');
+  const notes = d.notes ? `<div class="note"><ul>${d.notes.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
+  const stay = d.stay ? `<div class="stay"><span class="k">住</span><span>${PLACES[d.stay[0]][0]} · ${d.stay[1]}</span>${d.stay[3] ? '<span class="onsen">温泉</span>' : ''}<span class="p num">${yen(d.stay[2])}<small> / 4 人${d.stay[4] ? '（估）' : ''}</small></span></div>`
+    : `<div class="stay"><span class="k">回</span><span>当天飞回东京</span></div>`;
+  $('#days').innerHTML = `<div class="day-nav">
+      <button data-step="-1" ${i === 0 ? 'disabled' : ''}>‹ 前一天</button>
+      <span class="num">第 ${i + 1} / ${n} 天</span>
+      <button data-step="1" ${i === n - 1 ? 'disabled' : ''}>后一天 ›</button></div>
+    <article class="day" style="--dc:${dayColor(i)}">
       <div class="day-head"><span class="day-no">第 ${i + 1} 天</span><span class="day-date">${d.date}</span>${d.km ? `<span class="day-km">${d.km}</span>` : ''}<span class="day-title">${d.title}</span></div>
       <ul class="stops">${stops}</ul>${notes}${stay}</article>`;
-  }).join('');
 }
 
 function renderPlans(cur) {
@@ -949,31 +922,25 @@ function renderPlans(cur) {
   $('#legend').innerHTML = COST_KEYS.map(([k, n], i) => `<span><i style="background:${catColor(i)}"></i>${n}</span>`).join('');
 }
 
-function focusDay(i) {
-  const svg = $('#map');
-  svg.classList.toggle('focus', i !== null);
-  svg.querySelectorAll('.route').forEach(r => r.classList.toggle('on', +r.dataset.day === i));
-  document.querySelectorAll('.day').forEach(d => d.classList.toggle('on', +d.dataset.day === i));
-  document.querySelectorAll('#daykey button').forEach(b => b.classList.toggle('on', +b.dataset.day === i));
-}
-
 function show(id) {
   const plan = PLANS.find(p => p.id === id) || PLANS[0];
-  renderPlans(plan.id); renderMap(plan); renderSummary(plan); renderDays(plan);
+  const first = !curPlan;
+  curPlan = plan;
+  renderPlans(plan.id); renderMap(plan); renderSummary(plan);
+  if (first) fitAll();
+  selectDay(Math.min(curDay, plan.days.length - 1), false);
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-plan]');
   if (b) { location.hash = b.dataset.plan.toLowerCase(); return; }
   const k = e.target.closest('#daykey button');
-  if (k) { const i = +k.dataset.day; focusDay(k.classList.contains('on') ? null : i); }
+  if (k) { if (k.dataset.day === 'all') showAll(); else selectDay(+k.dataset.day, true); return; }
+  const s = e.target.closest('.day-nav button');
+  if (s) selectDay(curDay + +s.dataset.step, true);
 });
-const days = $('#days');
-days.addEventListener('mouseover', e => { const d = e.target.closest('.day'); if (d) focusDay(+d.dataset.day); });
-days.addEventListener('mouseleave', () => focusDay(null));
-days.addEventListener('focusin', e => { const d = e.target.closest('.day'); if (d) focusDay(+d.dataset.day); });
-days.addEventListener('focusout', () => focusDay(null));
 
+renderSpots(spotLayer);
 const fromHash = () => show((location.hash.slice(1) || 'l1').toUpperCase());
 window.addEventListener('hashchange', fromHash);
 fromHash();
