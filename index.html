@@ -91,6 +91,14 @@ header p { margin: 0; max-width: 70ch; color: var(--muted); }
 /* 方案详情 */
 .detail { display: grid; gap: 18px; }
 .mapbox { padding: 10px; }
+@media (min-width: 1500px) {
+  .wrap { max-width: 2000px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 24px; }
+  .wrap > *, #sec-detail > * { grid-column: 2; }
+  #sec-detail { display: contents; }
+  .wrap #sec-detail > .mapbox { grid-column: 1; grid-row: 1 / span 40; align-self: start; position: sticky; top: 12px;
+    height: calc(100vh - 24px); box-sizing: border-box; display: flex; flex-direction: column; overflow-y: auto; }
+  .wrap .mapbox #map { flex: 1 1 auto; height: auto; min-height: 320px; }
+}
 #map { height: clamp(420px, 72vh, 760px); border-radius: 8px; z-index: 0; background: var(--sea); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.6); } }
 :root[data-theme="dark"] #map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.6); }
@@ -284,7 +292,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   .toc a { border-left: none; border-bottom: 2px solid transparent; padding: 4px 8px; }
   .toc a.on { border-bottom-color: var(--accent); }
 }
-[id^="sec-"], #plans { scroll-margin-top: 48px; }
+[id^="sec-"], #plans, .detail-grid { scroll-margin-top: 48px; }
 /* SPOTS-CSS-BEGIN */
 .pin-wrap { background: none; border: none; }
 .pin { position: relative; width: 22px; height: 22px; display: grid; place-items: center; cursor: pointer; }
@@ -1313,14 +1321,16 @@ fromHash();
 <script>
 (() => {
   const links = [...document.querySelectorAll('.toc a')];
+  // 宽屏时 #sec-detail 是 display: contents（地图在左栏），用右栏的逐日行程定位
+  const box = el => el.getClientRects().length ? el : el.querySelector('.detail-grid') || el;
   const secs = links.map(a => document.getElementById(a.hash.slice(1)));
   const mark = () => {
     let cur = 0;
-    secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top < 120) cur = k; });
+    secs.forEach((s, k) => { if (s && box(s).getBoundingClientRect().top < 120) cur = k; });
     links.forEach((a, k) => a.classList.toggle('on', k === cur));
   };
   addEventListener('scroll', mark, { passive: true }); mark();
   // 网址的 #l1～#l4 用来切换方案，所以索引不改网址，只滚动
-  links.forEach((a, k) => a.addEventListener('click', e => { e.preventDefault(); secs[k].scrollIntoView({ behavior: 'smooth' }); }));
+  links.forEach((a, k) => a.addEventListener('click', e => { e.preventDefault(); box(secs[k]).scrollIntoView({ behavior: 'smooth' }); }));
 })();
 </script>
