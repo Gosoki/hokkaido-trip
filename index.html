@@ -309,7 +309,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     <div class="card mapbox">
       <div id="map" role="region" aria-label="北海道路线地图"></div>
       <div class="daykey" id="daykey"></div>
-      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle" checked>显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1" checked>★</label><label><input type="checkbox" value="0" checked>可跳过</label></span></div>
+      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span></div>
     </div>
     <div class="detail-grid">
       <div id="days"></div>
@@ -323,15 +323,18 @@ footer { font-size: 12.5px; color: var(--muted); }
       <h2 id="spots-h">冬天值得绕一下的景点</h2>
       <p class="muted" style="margin:4px 0 0">大多没排进逐日行程，自己挑。编号和地图上的 ◆ 对应，在地图上鼠标移到 ◆ 上就弹出卡片，点一下固定。营业时间多来自观光网站转载，有的说法不一，出发前打电话确认。照片大多不是冬天拍的，点「看照片」搜冬天的样子。</p>
       <p class="muted" style="margin:6px 0 0"><b>评分</b>：★★★ 一生难忘、这里独有、秘境或有纪念意义（地图上带金圈）；★★ 值得专门绕一下；★ 顺路可以停；「可跳过」不绕也行。滑雪场按值不值得专门去滑打分。下面勾选只看想看的分数，和地图上方的勾选同步。</p>
-      <p class="score-pick" style="margin:8px 0 0"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1" checked>★</label><label><input type="checkbox" value="0" checked>可跳过</label></p>
+      <p class="score-pick" style="margin:8px 0 0"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></p>
     </div>
     <h3>比较稳</h3>
     <div class="spots" id="spots-go"></div>
     <h3>看运气</h3>
     <div class="spots" id="spots-luck"></div>
+    <p class="muted" style="margin:0;font-size:12.5px">默认只显示 ★★★ 和 ★★ 的景点，滑雪场默认隐藏；在地图下方勾「显示滑雪场」打开。</p>
+    <div id="ski-sec">
     <h3>沿线滑雪场（地图上 ▲）</h3>
     <p class="muted" style="margin:-4px 0 0;font-size:12.5px">离路线大约 30 分钟车程以内的都列了（个别稍远的在卡片里写明），地图上可以单独开关。营业日、券价是 2026-12 查的，很多是往年的数，出发前看官网。新手第一次滑雪先上课、选初级道，开车日别滑，留到逛日。</p>
     <div class="spots" id="spots-ski"></div>
+    </div>
     <h3>这次日期不建议</h3>
     <div class="spots skip" id="spots-skip"></div>
     <p class="muted" style="font-size:12.5px;margin:0"><b>另外查过、年末年初去不了的（地图上没标）：</b>猿払エサヌカ線（冬季封路）、稚内公園 氷雪の門（冬季闭园）、稚内 大沼（11/26～1/28 休，冬天没有天鹅）、抜海駅（2025 年已废站）、サロマ湖キムアネップ岬和幌岩山展望台（冬季封闭或没查到）、ガリンコ号（1 月中旬才开）、開陽台展望館和霧多布湿原センター（冬季或 1 月上旬休馆）、落石岬（只能步行 2 km 木道）、落石ネイチャークルーズ（冬季运营没查到）、夕張石炭博物館（冬季休馆）。</p>
@@ -760,9 +763,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const KIND = { go: '比较稳', luck: '看运气', ski: '滑雪场', skip: '1 月初不建议' };
 const gmap = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const gimg = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
-let showSpots = true, showSki = true;
-// 评分 0–3：3 = 一生难忘/这里独有/秘境或有纪念意义，2 = 值得专门绕，1 = 顺路可停，0 = 可跳过。可多选
-const pickScores = new Set([0, 1, 2, 3]);
+let showSpots = true, showSki = false; // 滑雪场默认不显示
+// 评分 0–3：3 = 一生难忘/这里独有/秘境或有纪念意义，2 = 值得专门绕，1 = 顺路可停，0 = 可跳过。可多选，默认只看 2、3 分
+const pickScores = new Set([2, 3]);
 const scoreOf = p => p.score || 0;
 const stars = n => `<span class="stars s${n}" title="评分 ${n} / 3">${n ? '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>' : '可跳过'}</span>`;
 function spotInner(p, i) {
@@ -794,7 +797,13 @@ function renderSpotLists() {
 }
 renderSpotLists();
 document.getElementById('spot-toggle').addEventListener('change', e => { showSpots = e.target.checked; renderSpots(spotLayer); });
-document.getElementById('ski-toggle').addEventListener('change', e => { showSki = e.target.checked; renderSpots(spotLayer); });
+// 滑雪场开关同时管地图上的 ▲ 和下面的滑雪场列表
+const skiSec = document.getElementById('ski-sec');
+skiSec.hidden = !showSki;
+// 浏览器刷新时可能恢复旧的勾选状态，按默认值重设一遍
+document.getElementById('ski-toggle').checked = showSki;
+document.querySelectorAll('.score-pick input').forEach(x => x.checked = pickScores.has(+x.value));
+document.getElementById('ski-toggle').addEventListener('change', e => { showSki = e.target.checked; skiSec.hidden = !showSki; renderSpots(spotLayer); });
 // 评分勾选框：地图上方和景点列表上方各一组，互相同步
 document.addEventListener('change', e => {
   const cb = e.target.closest('.score-pick input');
