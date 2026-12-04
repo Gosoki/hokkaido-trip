@@ -359,6 +359,18 @@ footer { font-size: 12.5px; color: var(--muted); }
 </nav>
 
 <div class="wrap">
+  <section class="detail" id="sec-detail">
+    <div class="card mapbox">
+      <div id="map" role="region" aria-label="北海道路线地图"></div>
+      <div class="daykey" id="daykey"></div>
+      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><span>景点边框：实线 = 顺路（离路线 2 km 内），虚线 = 稍绕路（15 km 内），变淡 = 离路线远</span><span>旁边写着名字的是特别有名的地方，不管勾没勾评分都显示</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span><label class="wild-pick"><input type="checkbox">只看野汤 ♨</label></div>
+    </div>
+    <div class="detail-grid">
+      <div id="days"></div>
+      <div class="card" id="summary"></div>
+    </div>
+  </section>
+
   <header id="sec-top">
         <div class="eyebrow">4 人 · 东京⇄新千岁往返（机票已订）· 12/31（四）～1/8（五）9 天 8 晚 · 新千岁借还车</div>
     <h1>北海道一圈：最北和最东</h1>
@@ -374,18 +386,6 @@ footer { font-size: 12.5px; color: var(--muted); }
     </div>
     <div class="bars" id="bars"></div>
     <div class="muted" style="font-size:12.5px">机票已付，不算在里面。租车、住宿是 2026-12-04 按新日期查的实价（住宿按 4 位大人查）；油费、高速费、吃饭、门票是估的。不含家到机场的交通和纪念品。</div>
-  </section>
-
-  <section class="detail" id="sec-detail">
-    <div class="card mapbox">
-      <div id="map" role="region" aria-label="北海道路线地图"></div>
-      <div class="daykey" id="daykey"></div>
-      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><span>景点边框：实线 = 顺路（离路线 2 km 内），虚线 = 稍绕路（15 km 内），变淡 = 离路线远</span><span>旁边写着名字的是特别有名的地方，不管勾没勾评分都显示</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span><label class="wild-pick"><input type="checkbox">只看野汤 ♨</label></div>
-    </div>
-    <div class="detail-grid">
-      <div id="days"></div>
-      <div class="card" id="summary"></div>
-    </div>
   </section>
 
 <!-- SPOTS-SEC-BEGIN -->
@@ -1611,8 +1611,8 @@ fromHash();
   const box = el => el.getClientRects().length ? el : el.querySelector('.detail-grid') || el;
   const secs = links.map(a => document.getElementById(a.hash.slice(1)));
   const mark = () => {
-    // 索引顺序和页面顺序不一样（地图放第一项），取已滚过的章节里最靠下的那个
-    let cur = secs.findIndex(s => s && s.id === 'sec-top'), best = -Infinity;
+    // 宽屏时地图在左栏、行程在右栏，章节的先后不一定和索引一致，取已滚过的章节里最靠下的那个
+    let cur = 0, best = -Infinity;
     secs.forEach((s, k) => { const t = s && box(s).getBoundingClientRect().top; if (s && t < 120 && t > best) { best = t; cur = k; } });
     links.forEach((a, k) => a.classList.toggle('on', k === cur));
   };
