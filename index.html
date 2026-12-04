@@ -94,8 +94,14 @@ header p { margin: 0; max-width: 70ch; color: var(--muted); }
 .place-lbl { background: rgba(255, 255, 255, .88); border: none; box-shadow: none; padding: 0 4px; font-size: 12.5px; color: #15212b; border-radius: 4px; }
 .place-lbl.big { font-weight: 700; font-size: 13.5px; }
 .place-lbl::before { display: none; }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 900px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } }
+/* 逐日行程左右两栏（30 / 50 km/h）占满宽度，费用汇总放在下面 */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.day-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .day-pair { grid-template-columns: minmax(0, 1fr); } }
+.pace-tag { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.day.main .pace-tag { color: var(--dc); }
+.day.slow { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border-left-style: dashed; }
+.day.slow .pace-tag { color: var(--accent); }
 .day-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13.5px; color: var(--muted); }
 .day-nav button { all: unset; cursor: pointer; padding: 4px 14px; border: 1px solid var(--line); border-radius: 99px; color: var(--fg); background: var(--surface); }
 .day-nav button:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
@@ -248,6 +254,25 @@ footer { font-size: 12.5px; color: var(--muted); }
 .snow-tbl td.num { white-space: nowrap; }
 .snow-tbl .v50 { background: color-mix(in srgb, var(--d1) 10%, transparent); }
 .snow-tbl .v30 { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+/* 左侧章节索引 */
+.toc { font-size: 13.5px; }
+.toc-title { font-size: 12px; letter-spacing: .12em; color: var(--muted); margin-bottom: 6px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { display: block; padding: 5px 10px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; line-height: 1.35; }
+.toc a:hover { color: var(--fg); border-left-color: var(--fg); }
+.toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+@media (min-width: 1100px) {
+  body { padding-left: 178px; }
+  .toc { position: fixed; top: 0; left: 0; width: 158px; height: 100vh; overflow-y: auto; padding: 28px 0 28px 18px; box-sizing: border-box; z-index: 1000; }
+}
+@media (max-width: 1099px) {
+  .toc { position: sticky; top: 0; z-index: 1000; background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; padding: 6px 12px; }
+  .toc-title { display: none; }
+  .toc ol { display: flex; gap: 2px; }
+  .toc a { border-left: none; border-bottom: 2px solid transparent; padding: 4px 8px; }
+  .toc a.on { border-bottom-color: var(--accent); }
+}
+[id^="sec-"], #plans { scroll-margin-top: 48px; }
 /* SPOTS-CSS-BEGIN */
 .pin-wrap { background: none; border: none; }
 .pin { position: relative; width: 22px; height: 22px; display: grid; place-items: center; cursor: pointer; }
@@ -287,8 +312,13 @@ footer { font-size: 12.5px; color: var(--muted); }
 /* SPOTS-CSS-END */
 </style>
 
+<nav class="toc" aria-label="章节索引">
+  <div class="toc-title">目录</div>
+  <ol><li><a href="#sec-top">概要</a></li><li><a href="#plans">选择版本</a></li><li><a href="#sec-cost">每人花费</a></li><li><a href="#sec-detail">地图和逐日行程</a></li><li><a href="#sec-spots">景点</a></li><li><a href="#sec-price">查到的价格</a></li><li><a href="#sec-snow">雪路车速对照</a></li><li><a href="#sec-why">为什么这样安排</a></li><li><a href="#sec-tips">备案、分工、营业</a></li></ol>
+</nav>
+
 <div class="wrap">
-  <header>
+  <header id="sec-top">
         <div class="eyebrow">4 人 · 东京⇄新千岁往返（机票已订）· 12/31（四）～1/8（五）9 天 8 晚 · 新千岁借还车</div>
     <h1>北海道一圈：最北和最东</h1>
     <p>4 个人，12/31 上午从东京飞新千岁（11:45 到），1/8 晚上 21:45 飞回来。从新千岁出发绕北海道东北半边一圈，最北到宗谷岬，最东到纳沙布岬，元旦看初日の出。条件：旭川最多住 1 晚（这次不住，第一晚直接开到名寄）；过了音威子府就往海边去，沿日本海的オロロンライン开到稚内；根室住 2 晚；按「一天开车、一天逛」排。顺时针（先北后东）走一圈，4 个版本（标准、最省、温泉、1/1 直出海边），点版本可以切换。</p>
@@ -296,7 +326,7 @@ footer { font-size: 12.5px; color: var(--muted); }
 
   <section class="plans" id="plans" aria-label="选择版本"></section>
 
-  <section class="cost" aria-labelledby="cost-h">
+  <section class="cost" id="sec-cost" aria-labelledby="cost-h">
     <div class="cost-head">
       <h2 id="cost-h">每人花费（右边小字是 4 人合计）</h2>
       <div class="legend" id="legend"></div>
@@ -305,7 +335,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     <div class="muted" style="font-size:12.5px">机票已付，不算在里面。租车、住宿是 2026-12-04 按新日期查的实价（住宿按 4 位大人查）；油费、高速费、吃饭、门票是估的。不含家到机场的交通和纪念品。</div>
   </section>
 
-  <section class="detail">
+  <section class="detail" id="sec-detail">
     <div class="card mapbox">
       <div id="map" role="region" aria-label="北海道路线地图"></div>
       <div class="daykey" id="daykey"></div>
@@ -318,7 +348,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   </section>
 
 <!-- SPOTS-SEC-BEGIN -->
-  <section class="spots-sec" aria-labelledby="spots-h">
+  <section class="spots-sec" id="sec-spots" aria-labelledby="spots-h">
     <div>
       <h2 id="spots-h">冬天值得绕一下的景点</h2>
       <p class="muted" style="margin:4px 0 0">大多没排进逐日行程，自己挑。编号和地图上的 ◆ 对应，在地图上鼠标移到 ◆ 上就弹出卡片，点一下固定。营业时间多来自观光网站转载，有的说法不一，出发前打电话确认。照片大多不是冬天拍的，点「看照片」搜冬天的样子。</p>
@@ -340,7 +370,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     <p class="muted" style="font-size:12.5px;margin:0"><b>另外查过、年末年初去不了的（地图上没标）：</b>猿払エサヌカ線（冬季封路）、稚内公園 氷雪の門（冬季闭园）、稚内 大沼（11/26～1/28 休，冬天没有天鹅）、抜海駅（2025 年已废站）、サロマ湖キムアネップ岬和幌岩山展望台（冬季封闭或没查到）、ガリンコ号（1 月中旬才开）、開陽台展望館和霧多布湿原センター（冬季或 1 月上旬休馆）、落石岬（只能步行 2 km 木道）、落石ネイチャークルーズ（冬季运营没查到）、夕張石炭博物館（冬季休馆）。</p>
   </section>
 <!-- SPOTS-SEC-END -->
-  <section class="card fares" aria-labelledby="price-h">
+  <section class="card fares" id="sec-price" aria-labelledby="price-h">
     <div>
       <h2 id="price-h">查到的价格</h2>
       <p class="muted" style="margin:4px 0 0">机票已订好，不算进花费。租车和住宿是 2026-12-04 按新日期重新查的：租车是 4 人坐的车总价，含免责补偿和税（たびらいレンタカー）；住宿是 4 位大人一晚的总价（Google Hotels，按每一晚的日期查，多半是 2 间房或 1 间 4 人房）。</p>
@@ -379,31 +409,30 @@ footer { font-size: 12.5px; color: var(--muted); }
     <p class="muted" style="font-size:12.5px;margin:0">晚了一天以后，根室 1/1 的房比上次查的 12/31 宽松多了（4 家有房，ニューねむろ 19,200）。现在最紧的是 12/31 名寄（只有 3 家有价）和 1/3 紋別（只剩 3 家）。美し乃湯、網走湖荘的价可能含餐。</p>
   </section>
 
-  <section class="card" aria-labelledby="snow-h">
-    <h2 id="snow-h">冬天开车按多慢算：50 km/h 和 30 km/h 对照</h2>
-    <p class="muted" style="margin:4px 0 8px;font-size:13px">逐日行程里的时间原本是按 55～65 km/h 估的，基本是不下雪时的速度。下面以 L1 为准，出发时间和景点停留时间都不变，只把开车时间换成 50 km/h（压雪路面、正常小心开）和 30 km/h（一路下雪、路面结冰、能见度差），看几点到。冬天约 16:00 天黑，<span class="warn">⚠</span> 表示要开夜路或者赶不上。里程是 OSRM 算的实际道路。</p>
+  <section class="card" id="sec-snow" aria-labelledby="snow-h">
+    <h2 id="snow-h">冬天开车按多慢算：30 km/h 和 50 km/h 对照</h2>
+    <p class="muted" style="margin:4px 0 8px;font-size:13px">原来的逐日时间是按 55～65 km/h 估的，基本是不下雪时的速度。现在逐日行程分左右两栏：<b>右栏按 50 km/h</b>（压雪路面、正常小心开），是主行程；<b>左栏按 30 km/h</b>（一路下雪、路面结冰、能见度差），砍掉绕路的点、改走安全的路。下表是两栏的到达时间汇总。冬天约 16:00 天黑，<span class="warn">⚠</span> 表示要开夜路或者没有余量。里程是 OSRM 算的实际道路。</p>
     <div class="heat-wrap"><table class="fly-tbl snow-tbl">
-      <thead><tr><th>日期</th><th>里程</th><th>原计划到达</th><th class="v50">左：50 km/h</th><th class="v30">右：30 km/h</th></tr></thead>
+      <thead><tr><th>日期</th><th>原计划到达</th><th class="v30">左：30 km/h</th><th class="v50">右：50 km/h</th></tr></thead>
       <tbody>
-        <tr><th scope="row">12/31 新千岁→名寄<br><small>13:30 出发</small></th><td class="num">228 km</td><td class="num">17:15</td><td class="v50">开 4.6 h，<b>18:20 到</b> <span class="warn">⚠</span> 夜路约 2 h</td><td class="v30">开 7.6 h，<b>21:20 到</b> <span class="warn">⚠</span> 夜路 5 h</td></tr>
-        <tr><th scope="row">1/1 名寄→稚内<br><small>经幌延（L1–L3）</small></th><td class="num">217 km</td><td class="num">14:30</td><td class="v50">开 4.3 h，<b>14:50 到</b></td><td class="v30">开 7.2 h，<b>17:45 到</b> <span class="warn">⚠</span></td></tr>
-        <tr><th scope="row">1/1 名寄→稚内<br><small>道道 119（L4）</small></th><td class="num">207 km</td><td class="num">15:00</td><td class="v50">开 4.1 h，<b>14:10 到</b></td><td class="v30">开 6.9 h，<b>16:55 到</b> <span class="warn">⚠</span></td></tr>
-        <tr><th scope="row">1/2 稚内逛日</th><td class="num">62 km</td><td class="num">—</td><td class="v50">开 1.2 h，几乎不受影响</td><td class="v30">开 2.1 h，晚约 1 h</td></tr>
-        <tr><th scope="row">1/3 稚内→紋別</th><td class="num">218 km</td><td class="num">14:30</td><td class="v50">开 4.4 h，<b>14:50 到</b></td><td class="v30">开 7.3 h，<b>17:45 到</b> <span class="warn">⚠</span></td></tr>
-        <tr><th scope="row">1/4 紋別→網走</th><td class="num">123 km</td><td class="num">12:30</td><td class="v50">开 2.5 h，<b>12:55 到</b></td><td class="v30">开 4.1 h，<b>14:35 到</b>，流氷館和监狱只能二选一</td></tr>
-        <tr><th scope="row">1/5 網走→根室<br><small>含纳沙布岬</small></th><td class="num">253 km</td><td class="num">16:30</td><td class="v50">开 5.1 h，<b>17:05 到</b> <span class="warn">⚠</span> 纳沙布岬日落赶不上</td><td class="v30">开 8.4 h，<b>20:25 到</b> <span class="warn">⚠</span></td></tr>
-        <tr><th scope="row">1/6 根室逛日</th><td class="num">78 km</td><td class="num">—</td><td class="v50">开 1.6 h，几乎不受影响</td><td class="v30">开 2.6 h，晚约 1.3 h</td></tr>
-        <tr><th scope="row">1/7 根室→釧路</th><td class="num">173 km</td><td class="num">14:00</td><td class="v50">开 3.5 h，<b>14:35 到</b></td><td class="v30">开 5.8 h，<b>16:55 到</b> <span class="warn">⚠</span></td></tr>
-        <tr><th scope="row">1/8 釧路→新千岁<br><small>7:30 出发，18:30 还车</small></th><td class="num">358 km</td><td class="num">千歳 16:00</td><td class="v50">开 7.2 h，<b>17:40 到千歳</b>，还车来得及但没余量</td><td class="v30">开 11.9 h，<b>22:25 到</b> <span class="warn">⚠</span> 赶不上 21:45 的航班</td></tr>
+        <tr><th scope="row">12/31 新千岁→名寄<br><small>13:30 出发</small></th><td class="num">17:15</td><td class="v30">228 km、7.6 h，<b>21:20 到</b> <span class="warn">⚠</span> 夜路 5 h；年夜饭在机场买好</td><td class="v50">228 km、4.6 h，<b>18:20 到</b> <span class="warn">⚠</span> 夜路约 2 h</td></tr>
+        <tr><th scope="row">1/1 名寄→稚内<br><small>经幌延（L1–L3）</small></th><td class="num">14:30</td><td class="v30">改走内陆国道 40 号，180 km、6 h，<b>14:45 到</b>；不走オロロンライン</td><td class="v50">217 km、4.3 h，<b>14:15 到</b></td></tr>
+        <tr><th scope="row">1/1 名寄→稚内<br><small>道道 119（L4）</small></th><td class="num">15:00</td><td class="v30">不翻山，同上一行（国道 40 号）</td><td class="v50">207 km、4.3 h，<b>14:00 到</b></td></tr>
+        <tr><th scope="row">1/2 稚内逛日</th><td class="num">—</td><td class="v30">62 km、2 h，不看日出，睡到天亮再去宗谷岬</td><td class="v50">62 km、1.2 h，照原计划</td></tr>
+        <tr><th scope="row">1/3 稚内→紋別</th><td class="num">14:30</td><td class="v30">218 km、7.3 h，<b>15:45 到</b> <span class="warn">⚠</span> 刚好天黑前；クッチャロ湖不去</td><td class="v50">218 km、4.4 h，<b>14:10 到</b></td></tr>
+        <tr><th scope="row">1/4 紋別→網走</th><td class="num">12:30</td><td class="v30">123 km、4.1 h，<b>13:50 到</b>，流氷館和监狱二选一</td><td class="v50">123 km、2.5 h，<b>12:30 到</b>，照原计划</td></tr>
+        <tr><th scope="row">1/5 網走→根室</th><td class="num">16:30</td><td class="v30">207 km、6.9 h，<b>14:55 到根室</b>；纳沙布岬挪到 1/6 早上</td><td class="v50">253 km、5.1 h，13:20 到根室，<b>纳沙布岬看日落</b>，16:25 回市区</td></tr>
+        <tr><th scope="row">1/6 根室逛日</th><td class="num">—</td><td class="v30">78 km、2.6 h，5:50 出发去纳沙布岬</td><td class="v50">78 km、1.6 h，照原计划</td></tr>
+        <tr><th scope="row">1/7 根室→釧路</th><td class="num">14:00</td><td class="v30">127 km、4.2 h，<b>14:00 到</b>；不再去纳沙布岬</td><td class="v50">173 km、3.5 h，<b>13:30 到</b></td></tr>
+        <tr><th scope="row">1/8 釧路→新千岁<br><small>18:30 还车</small></th><td class="num">千歳 16:00</td><td class="v30">313 km、10.4 h，6:00 出发，<b>17:00 到千歳</b> <span class="warn">⚠</span> 不看丹顶鹤，几乎没余量；真遇上就 1/7 改住帯広</td><td class="v50">358 km、7.2 h，<b>16:40 到千歳</b>，还车前有约 1 h 50 分；ツルセンター改为可选</td></tr>
       </tbody></table></div>
     <ul class="muted" style="font-size:12.5px;margin:8px 0 0;padding-left:1.2em">
-      <li>按 50 km/h，每天只比原计划晚 20～40 分钟；真正受影响的是 12/31（夜路更长）、1/5（赶不上纳沙布岬日落）、1/8（还车没余量）。</li>
-      <li>按 30 km/h，除了两个逛日每天都要摸黑开，1/8 会赶不上航班。30 km/h 当成「遇上暴风雪那一两天」来准备，按「天气不好的备案」多住一晚或砍景点。</li>
-      <li>按 50 km/h 的应对：1/5 不去纳沙布岬，挪到 1/6 看日出时再去；1/8 只看鶴見台，阿寒ツルセンター改为可选，给还车留出 1 小时；12/31 约 18:20 到名寄，夜路交给老手。逐日行程还没按这条改。</li>
+      <li>按 50 km/h 基本都排得下，只有 12/31 要开约 2 小时夜路（交给老手），1/8 还车前约有 1 小时 50 分余量。</li>
+      <li>按 30 km/h 的天，オロロンライン、道道 119 号、纳沙布岬的往返、丹顶鹤都要砍；1/8 最危险，真遇上就把 1/7 改住帯広，最后一天只开约 200 km。</li>
     </ul>
   </section>
 
-  <section class="card why" aria-labelledby="why-h">
+  <section class="card why" id="sec-why" aria-labelledby="why-h">
     <h2 id="why-h">为什么这样安排</h2>
     <dl>
       <dt>为什么顺时针</dt><dd>元旦在名寄看初日の出（跨年在名寄），第二天早上还能去宗谷岬看日出；GIZA 赶上 1/4 一开门；最后一天看丹顶鹤、经帯広吃豚丼回新千岁（约 360 km，大半是高速）</dd>
@@ -419,7 +448,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     </dl>
   </section>
 
-  <section class="tips">
+  <section class="tips" id="sec-tips">
     <div class="card">
       <h3>天气不好的备案</h3>
       <ul>
@@ -526,14 +555,152 @@ const DAY = {
   oronon: '道道 106 号オロロンライン：左边是日本海，天气好能看到海对面的利尻富士，沿途是サロベツ原野',
 };
 
+/* ---------- 雪路车速：右栏按 50 km/h（主行程），左栏按 30 km/h（大雪、结冰、能见度差的日子）对照 ----------
+   每段里程是 OSRM 算的实际道路；50 km/h 每 km 约 1.2 分钟，30 km/h 每 km 2 分钟。日出约 7:00、日落约 16:00。 */
+const PACE = {
+  '12/31': {
+    km: '约 228 km，开车约 4.6 小时（50 km/h）',
+    stops: [['11:45', '到新千岁（去程 10:15 起飞）'], ['12:00', '机场 3 楼「北海道ラーメン道場」或美食街快速吃午饭，顺便在机场买点心和水'],
+      ['12:45', '去租车柜台，坐送迎车到店（10～15 分钟）'], ['13:15', '取车：4 个人里会开的都登记为驾驶员，新手贴好初心者マーク'],
+      ['13:30', '道央道 新千歳空港IC 出发，一路高速。新手先开前半段（白天、平直）', 'new'],
+      ['15:30', '砂川SA 休息、换人（已开约 100 km）。约 16:00 天黑，之后老手开', 'pro'],
+      ['16:45', '过旭川，继续道央道北上'], ['17:50', '士別剣淵IC 下来，走国道 40 号到名寄', 'pro'],
+      ['18:20', '到名寄。大晦日超市多半提早关门，出发前查好名寄还开着的超市和便利店'], ['晚上', '酒店里吃年夜饭，泡澡早点睡']],
+    slow: {
+      km: '约 228 km，开车约 7.6 小时（30 km/h）',
+      stops: [['11:45', '到新千岁'], ['12:00', '机场快速吃午饭，<b>顺便把年夜饭和 1/1 的早饭买好</b>（到名寄时超市早关了）'],
+        ['12:45', '去租车柜台，坐送迎车到店'], ['13:15', '取车，登记驾驶员，贴初心者マーク'],
+        ['13:30', '道央道出发，新手开第一段', 'new'], ['15:15', '岩見沢附近（约 53 km），换老手', 'pro'],
+        ['16:00', '天黑，之后全程夜路', 'pro'], ['17:00', '砂川SA 休息（约 100 km）'],
+        ['18:45', '过旭川（约 150 km）'], ['20:40', '士別剣淵IC 下来，国道 40 号', 'pro'], ['21:20', '到名寄，吃带来的年夜饭']],
+      notes: ['约 5 小时夜路，全交给老手。道央道因暴风雪封路时只能走国道 12 号、40 号，会更慢',
+        '真遇上这种天，当晚就改住旭川（取消名寄的房，名寄订能免费取消的），1/1 早上再开到名寄 → 稚内'] },
+  },
+  '1/1': {
+    km: '约 217 km，开车约 4.3 小时（50 km/h）',
+    stops: [['6:45', '名寄看初日の出（约 7:05）。天晴、零下 15 度以下的话，顺便看有没有サンピラー（光柱）'],
+      ['8:45', '名寄加满油出发，国道 40 号名寄美深道路、音中道路（免费）北上', 'new'],
+      ['9:45', '道の駅 おといねっぷ休息（元旦可能休，厕所能用）'], ['10:00', '沿天塩川顺流往下到幌延（约 70 km）', 'pro'],
+      ['11:25', '幌延往西到天塩的日本海边'], ['11:50', '天塩午饭：元旦店多半休息，吃前一天买的或便利店'],
+      ['12:35', '道道 106 号オロロンライン：左边是日本海，天气好能看到海对面的利尻富士，沿途是サロベツ原野', 'pro'],
+      ['14:15', '到稚内入住'], ['15:45', 'ノシャップ岬看日落（约 16:05）', 'opt']],
+    slow: {
+      km: '约 180 km，开车约 6 小时（30 km/h，改走内陆）',
+      stops: [['6:45', '名寄看初日の出（天气这么差多半看不到，就不等了）'],
+        ['7:45', '名寄加满油出发，国道 40 号北上', 'pro'], ['9:30', '道の駅 おといねっぷ休息'],
+        ['9:45', '国道 40 号沿天塩川到幌延', 'pro'], ['12:05', '幌延：便利店买午饭，车里吃'],
+        ['12:35', '<b>不走オロロンライン</b>，国道 40 号经豊富直接到稚内（约 60 km）', 'pro'], ['14:45', '到稚内入住']],
+      notes: ['30 km/h 的天多半是地吹雪，オロロンライン沿途没有房子、没有挡风的东西，这种天不能走，改走内陆的国道 40 号',
+        '元旦饭店多半休息，晚饭在酒店附近查好开着的店，或者便利店', '15:30 前要到稚内'] },
+  },
+  '1/1L4': {
+    km: '约 207 km，开车约 4.3 小时（50 km/h，道道 119 号按 40 km/h）',
+    stops: [['6:45', '名寄看初日の出（约 7:05）。天晴、零下 15 度以下的话，顺便看有没有サンピラー（光柱）'],
+      ['8:30', '名寄加满油出发，国道 40 号名寄美深道路、音中道路（免费）北上', 'new'],
+      ['9:30', '道の駅 おといねっぷ休息（元旦可能休，厕所能用）'], ['9:45', '国道 40 号沿天塩川到中川（约 23 km）', 'new'],
+      ['10:15', '中川町安川转道道 119 号遠別中川線，翻咲花峠（约 22 km 山路，有 1 km 的咲花トンネル），慢慢开', 'pro'],
+      ['11:10', '出到遠別的日本海边，国道 232 号沿海往北'], ['11:35', '天塩午饭：元旦店多半休息，吃前一天买的或便利店'],
+      ['12:20', '道道 106 号オロロンライン：左边是日本海，天气好能看到利尻富士', 'pro'],
+      ['14:00', '到稚内入住'], ['15:45', 'ノシャップ岬看日落（约 16:05）', 'opt']],
+    slow: null, // 30 km/h 的天不翻山，和 L1 的左栏一样走国道 40 号
+  },
+  '1/2': {
+    km: '约 62 km，开车约 1.2 小时（50 km/h）',
+    slow: {
+      km: '约 62 km，开车约 2 小时（30 km/h）',
+      stops: [['7:00', '天这么差宗谷岬看不到日出，睡到天亮'], ['9:00', '稚内出发去宗谷岬（约 31 km，1 小时）', 'pro'],
+        ['10:00', '宗谷岬：日本最北端碑，在附近店里领「最北端到達証明書」'], ['10:45', '宗谷丘陵不去（雪天看不见路）'],
+        ['12:00', '回稚内市区午饭，副港市場'], ['14:00', '北防波堤ドーム'], ['15:30', '早点回酒店泡澡']],
+      notes: ['前一天被天气耽误的话，这天补开到稚内'] },
+  },
+  '1/3': {
+    km: '约 218 km，开车约 4.4 小时（50 km/h）',
+    stops: [['8:30', '稚内加满油出发，国道 238 号经宗谷岬沿海往东南', 'pro'],
+      ['10:20', '浜頓別：クッチャロ湖看天鹅（冬天湖面多半冻住，看情况）'], ['11:15', '枝幸休息、加油（正月加油站可能休息，稚内加满再走）'],
+      ['12:35', '雄武午饭'], ['13:20', '雄武 → 紋別（约 43 km）'],
+      ['14:10', '到紋別。GIZA 流氷科学センター今天还休，明早去'], ['14:30', '紋別港散步，海边的大螃蟹爪雕塑（カニの爪）']],
+    slow: {
+      km: '约 218 km，开车约 7.3 小时（30 km/h）',
+      stops: [['8:00', '稚内加满油出发，国道 238 号', 'pro'], ['9:00', '宗谷岬路过，不停'],
+        ['11:00', '浜頓別路过，クッチャロ湖不去'], ['12:00', '枝幸加油，便利店买午饭，车里吃'],
+        ['14:15', '雄武路过'], ['15:45', '到紋別（刚好天黑前）']],
+      notes: ['国道 238 号以前因暴风雪封过路（2024 年 1 月猿払～稚内），封了就在稚内多住一晚',
+        '沿途加油站少，正月可能休息，稚内加满再走'] },
+  },
+  '1/4': {
+    km: '约 123 km，开车约 2.5 小时（50 km/h）',
+    slow: {
+      km: '约 123 km，开车约 4.1 小时（30 km/h）',
+      stops: [['9:00', 'GIZA 流氷科学センター（1/4 起开），看 45 分钟'], ['9:45', '紋別出发，国道 238 号', 'pro'],
+        ['12:20', '佐呂間路过，サロマ湖看一眼'], ['13:50', '到網走，快速午饭'],
+        ['14:30', '<b>流氷館和监狱二选一</b>：博物館網走監獄最后入馆 16:00；オホーツク流氷館年初营业时间可能缩短']],
+      notes: ['網走流冰平年 1/22 才来，流氷館能摸到真的流冰'] },
+  },
+  '1/5': {
+    km: '约 253 km，开车约 5.1 小时（50 km/h，含纳沙布岬往返）',
+    stops: [['8:00', '網走出发，沿海到斜里，路过 JR 北浜站看海'], ['9:15', '斜里 → 国道 244 号翻根北峠', 'pro'],
+      ['10:45', '到標津，早一点吃午饭'], ['11:30', '標津 → 根室（约 91 km），平直路', 'new'],
+      ['13:20', '到根室市区，直接去纳沙布岬（约 23 km）'], ['13:50', '纳沙布岬：日本最东端，看北方领土'],
+      ['15:55', '纳沙布岬日落'], ['16:25', '回根室市区']],
+    slow: {
+      km: '约 207 km，开车约 6.9 小时（30 km/h，不去纳沙布岬）',
+      stops: [['7:30', '網走出发（日出约 6:55），北浜站不停', 'pro'], ['8:50', '斜里 → 国道 244 号翻根北峠', 'pro'],
+        ['11:20', '到標津，快速午饭'], ['11:50', '標津 → 根室（约 91 km）', 'pro'],
+        ['14:55', '到根室入住。<b>纳沙布岬挪到明早</b>（1/6 看日出时去）']],
+      notes: ['根北峠常因吹雪封路：改走斜里 → 国道 391 号 → 弟子屈 → 中標津，再多约 1.5 小时（30 km/h），到根室就天黑了',
+        '天气这么差，網走多住一晚、根室少住一晚也是办法'] },
+  },
+  '1/6': {
+    km: '约 78 km，开车约 1.6 小时（50 km/h）',
+    slow: {
+      km: '约 78 km，开车约 2.6 小时（30 km/h）',
+      stops: [['5:50', '根室出发，约 45 分钟到纳沙布岬', 'pro'], ['6:50', '纳沙布岬日出（多半看不到，看看北方领土和灯塔）'],
+        ['8:30', '回市区吃早饭'], ['10:30', '春国岱、風蓮湖（道の駅スワン44ねむろ）：看天鹅和海雕'],
+        ['12:30', '根室市区午饭：エスカロップ或海鲜'], ['14:00', '早点回酒店']],
+      notes: ['根室半岛车少，但雪天海边风大、地吹雪多，新手先别开'] },
+  },
+  '1/7': {
+    km: '约 173 km，开车约 3.5 小时（50 km/h）',
+    stops: [['6:15', '再去纳沙布岬'], ['6:50', '日出（第二次机会）'], ['8:30', '回市区吃早饭、退房'],
+      ['10:00', '国道 44 号往釧路（约 78 km 到厚岸），平直路', 'new'],
+      ['11:35', '厚岸午饭吃牡蛎（道の駅コンキリエ，营业出发前确认）'], ['12:30', '厚岸 → 釧路（约 49 km）'],
+      ['13:30', '到釧路：和商市場吃勝手丼'], ['15:30', '幣舞橋看日落（约 15:50）'], ['晚上', '炉端焼き']],
+    slow: {
+      km: '约 127 km，开车约 4.2 小时（30 km/h，不再去纳沙布岬）',
+      stops: [['8:00', '根室吃早饭、退房（纳沙布岬不再去）'], ['9:00', '国道 44 号往釧路', 'pro'],
+        ['11:35', '厚岸午饭吃牡蛎'], ['12:20', '厚岸 → 釧路', 'pro'], ['14:00', '到釧路：和商市場'],
+        ['15:30', '幣舞橋看日落']],
+      notes: ['1/8 按 30 km/h 开不完 358 km：这种天就把今晚改住帯広（取消釧路的房），明天只剩约 200 km'] },
+  },
+  '1/8': {
+    km: '约 358 km，开车约 7.2 小时（50 km/h）',
+    stops: [['7:30', '釧路出发，北上鶴居村，平直路', 'new'], ['8:15', '鶴見台：丹顶鹤早上来吃饭，看 30 分钟'],
+      ['8:45', '去阿寒IC（约 38 km）'], ['9:30', '阿寒国際ツルセンター（グルス）投食场看鹤，时间紧就跳过', 'opt'],
+      ['10:00', '道東道 阿寒IC → 本別 → 音更帯広IC', 'pro'], ['12:10', '帯広午饭吃豚丼，六花亭本店买点心（跳过ツルセンター就早 30 分钟）'],
+      ['13:10', '道東道 音更帯広IC → 千歳恵庭JCT。占冠～トマム一带是山区', 'pro'],
+      ['16:40', '到千歳，加满油，在千歳市区或机场吃晚饭'], ['18:30', '还车（起飞前 3 小时，有送迎）'], ['21:45', '新千岁起飞，23:30 到羽田']],
+    slow: {
+      km: '约 313 km，开车约 10.4 小时（30 km/h，不看丹顶鹤）',
+      stops: [['6:00', '釧路出发（天还黑），直接上道東道 阿寒IC，丹顶鹤不去', 'pro'],
+        ['9:00', '本別附近'], ['10:45', '帯広：便利店买午饭，不停太久'], ['12:00', '十勝清水IC，进山区（占冠～トマム）', 'pro'],
+        ['14:00', '占冠'], ['17:00', '到千歳，加油'], ['18:30', '还车'], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
+      notes: ['几乎没有余量。道東道这种天常封路，封了走国道 274 号（日勝峠）或 38 号（狩勝峠）会更慢，可能赶不上还车',
+        '所以真遇上这种天，前一晚就改住帯広（见 1/7），这天只开约 200 km'] },
+  },
+};
+// 把 PACE 套到每天上：右栏（主行程）换成 50 km/h 的时间，左栏 slow 是 30 km/h 版
+function withPace(days) {
+  return days.map(d => {
+    const l4 = d.route.includes('nakagawa');
+    const p = PACE[l4 ? '1/1L4' : d.date.split('（')[0]] || {};
+    let slow = l4 ? PACE['1/1'].slow : p.slow;
+    if (slow && l4) slow = { ...slow, notes: ['30 km/h 的天不翻道道 119 号的山路，和 L1 一样走国道 40 号', ...slow.notes] };
+    return { ...d, ...(p.km && { km: p.km }), ...(p.stops && { stops: p.stops }), slow: slow || null };
+  });
+}
+
 /* ---------- 1/1 另一条路：过了音威子府不绕幌延，走道道 119 号翻咲花峠直出日本海（L4） ---------- */
 const day119 = s => ({ date: '1/1（五）', title: '开车日：名寄初日の出 → 音威子府 → 道道 119 号翻山直出日本海 → 稚内', km: '约 210 km，雪路约 5 小时', route: ['nayoro', 'otoineppu', 'nakagawa', 'enbetsu', 'teshio', '~sarobetsu', 'wakkanai'],
-  stops: [['6:45', '名寄看初日の出（约 7:05）。天晴、零下 15 度以下的话，顺便看有没有サンピラー（光柱）'],
-    ['8:30', '名寄加满油出发，国道 40 号名寄美深道路、音中道路（免费）北上', 'new'],
-    ['9:30', '道の駅 おといねっぷ休息（元旦可能休，厕所能用）'], ['10:00', '国道 40 号沿天塩川到中川，在中川町安川转道道 119 号', 'new'],
-    ['10:30', '道道 119 号遠別中川線翻咲花峠（约 22 km 山路，有 1 km 的咲花トンネル），慢慢开', 'pro'],
-    ['11:15', '出到遠別的日本海边，国道 232 号沿海往北'], ['11:45', '天塩午饭：元旦店多半休息，吃前一天买的或便利店'],
-    ['12:30', DAY.oronon, 'pro'], ['15:00', '到稚内入住'], ['15:45', 'ノシャップ岬看日落（约 16:05）', 'opt']],
   notes: ['道道 119 号是町和町之间的山路，2002 年咲花トンネル通车后全线铺装。冬天能走只查到维基百科的说法（没有出处），元旦除雪也比国道靠后。出发前查北海道的道路通行止め信息，封路或起吹雪就改走国道 40 号经幌延（同 L1）',
     '元旦饭店多半休息，晚饭在酒店附近查好开着的店，或者便利店',
     'オロロンライン沿途几乎没有房子和加油站，也没有挡风的东西，冬天地吹雪多。起风就改走内陆的国道 40 号（幌延→豊富→稚内）',
@@ -541,30 +708,17 @@ const day119 = s => ({ date: '1/1（五）', title: '开车日：名寄初日の
 
 /* ---------- 顺时针：先最北，后最东 ---------- */
 function cwDays(s, o = {}) {
-  return [
+  return withPace([
     { date: '12/31（四）', title: '开车日：新千岁 → 名寄，大晦日', km: '约 220 km，高速为主约 3.5 小时', route: ['cts', '~iwamizawa', '~takikawa', 'asahikawa', '~shibetsu2', 'nayoro'],
-      stops: [['11:45', '到新千岁（去程 10:15 起飞）'], ['12:00', '机场 3 楼「北海道ラーメン道場」或美食街快速吃午饭，顺便在机场买点心和水'],
-        ['12:45', '去租车柜台，坐送迎车到店（10～15 分钟）'], ['13:15', '取车：4 个人里会开的都登记为驾驶员，新手贴好初心者マーク'],
-        ['13:30', '道央道 新千歳空港IC → 士別剣淵IC，一路高速。新手先开前半段（白天、平直）', 'new'],
-        ['15:00', '砂川SA 休息、换人。约 16:00 天黑，之后老手开', 'pro'],
-        ['16:45', '士別剣淵IC 下来，走国道 40 号到名寄', 'pro'], ['17:15', '到名寄。大晦日超市多半提早关门，先去超市买年夜饭、年越しそば和明天的早饭'],
-        ['晚上', '酒店里吃年夜饭，泡澡早点睡']],
-      notes: ['到达是 11:45，到名寄前会天黑，最后约 1 小时是夜路，交给老手', '旭川只路过不停，留时间给名寄的超市',
+      notes: ['到达是 11:45，到名寄前会天黑，16:00 以后约 2 小时是夜路，交给老手', '旭川只路过不停，留时间给名寄的超市',
         '大晦日超市的营业时间出发前查；赶不上就在砂川SA 或旭川附近的超市先买'], stay: s[0] },
     o.r119 ? day119(s) : { date: '1/1（五）', title: '开车日：名寄初日の出 → 音威子府 → 沿日本海到稚内', km: '约 210 km，约 4 小时', route: ['nayoro', 'otoineppu', 'horonobe', 'teshio', '~sarobetsu', 'wakkanai'],
-      stops: [['6:45', '名寄看初日の出（约 7:05）。天晴、零下 15 度以下的话，顺便看有没有サンピラー（光柱）'],
-        ['8:45', '名寄加满油出发，国道 40 号名寄美深道路、音中道路（免费）北上', 'new'],
-        ['9:45', '道の駅 おといねっぷ休息（元旦可能休，厕所能用）'], ['10:15', '沿天塩川顺流往下到幌延，再往西到天塩的日本海边', 'pro'],
-        ['11:45', '天塩午饭：元旦店多半休息，吃前一天买的或便利店'], ['12:30', DAY.oronon, 'pro'], ['14:30', '到稚内入住'], ['15:45', 'ノシャップ岬看日落（约 16:05）', 'opt']],
       notes: ['元旦饭店多半休息，晚饭在酒店附近查好开着的店，或者便利店',
         'オロロンライン沿途几乎没有房子和加油站，也没有挡风的东西，冬天地吹雪多。起风就改走内陆的国道 40 号（幌延→豊富→稚内）',
         '15:30 前要到稚内'], stay: s[1] },
     DAY.wakkanaiLocal('1/2（六）', s[2], { title: '，宗谷岬日出', sunrise: '宗谷岬看日出（约 7:10），6:15 出发，路上约 40 分钟',
       lunch: '稚内市区午饭（正月营业要查），副港市場', notes: ['天气不好看不到日出，就睡个懒觉，宗谷岬白天再去', '前一天被天气耽误的话，这天补开到稚内'] }),
     { date: '1/3（日）', title: '开车日：稚内 → 紋別，沿鄂霍次克海', km: '约 230 km，约 4 小时', route: ['wakkanai', '~soya', 'hamatonbetsu', 'esashi', 'omu', 'monbetsu'],
-      stops: [['8:30', '稚内加满油出发，国道 238 号经宗谷岬沿海往东南'], ['10:00', '浜頓別：クッチャロ湖看天鹅（冬天看情况）', 'opt'],
-        ['10:45', '枝幸休息、加油（正月加油站可能休息，稚内加满再走）', 'new'], ['12:00', '雄武午饭'], ['13:15', '雄武 → 紋別', 'pro'],
-        ['14:30', '到紋別。GIZA 流氷科学センター今天还休，明早去'], ['15:00', '紋別港散步，海边的大螃蟹爪雕塑（カニの爪）', 'opt']],
       notes: ['这一段长直路容易遇到地吹雪，起风了换老手开', '国道 238 号以前因暴风雪封过路，封了就在稚内多住一晚，后面的逛日改成开车日'], stay: s[3] },
     { date: '1/4（一）', title: '逛日：紋別 GIZA → 網走，流冰馆和监狱', km: '约 110 km', route: ['monbetsu', 'saroma', 'abashiri'],
       stops: [['9:00', 'GIZA 流氷科学センター（1/4 起开）：零下 20 度的冰冻体验室，看 40 分钟'], ['10:00', '紋別出发，路过サロマ湖、能取湖', 'new'],
@@ -572,23 +726,14 @@ function cwDays(s, o = {}) {
         ['15:00', '博物館網走監獄（9:00～17:00，最后入馆 16:00）'], ['晚上', '泡澡']],
       notes: ['監獄占地大，至少留 1 小时；时间紧就把流氷館放到明早'], stay: s[4] },
     { date: '1/5（二）', title: '开车日：網走 → 根室，傍晚到纳沙布岬', km: '约 230 km，约 4.5 小时', route: ['abashiri', 'shari', 'konpoku', 'shibetsu', 'nemuro', 'nosappu', 'nemuro'],
-      stops: [['8:00', '網走出发，沿海到斜里（路过 JR 北浜站看海）', 'new'], ['9:30', '国道 244 号翻根北峠', 'pro'], ['11:00', '標津午饭'],
-        ['12:00', '標津 → 根室，平直路', 'new'], ['14:30', '纳沙布岬：日本最东端，看北方领土和日落（约 15:55）'], ['16:30', '回根室市区']],
       notes: ['知床峠（国道 334 号）冬天封路，只能翻根北峠', '根北峠封路时改走斜里 → 国道 391 号 → 弟子屈 → 中標津，多约 1 小时'], stay: s[5] },
     DAY.nemuroPeninsula('1/6（三）', s[6], { sunrise: '纳沙布岬日出（第一次机会）', notes: ['根室住两晚：今天阴天看不到日出，明天早上还有一次', '根室半岛车少路平，新手可以多开'] }),
     { date: '1/7（四）', title: '逛日：第二次日出，慢慢开到釧路', km: '约 150 km', route: ['nemuro', 'nosappu', 'nemuro', 'akkeshi', 'kushiro'],
-      stops: [['6:15', '再去纳沙布岬', 'pro'], ['6:50', '日出（第二次机会）'], ['8:30', '回市区吃早饭、退房'], ['10:00', '国道 44 号往釧路，平直路', 'new'],
-        ['11:30', '厚岸午饭吃牡蛎（道の駅コンキリエ，营业出发前确认）'], ['14:00', '到釧路：和商市場吃勝手丼'], ['15:30', '幣舞橋看日落（约 15:50）'], ['晚上', '炉端焼き']],
       notes: ['明天是最长的一天，今晚早点睡', '和商市場年初营业日没查到，出发前打电话'], stay: s[7] },
     { date: '1/8（五）', title: '开车日：釧路 → 丹顶鹤 → 帯広 → 新千岁，飞回东京', km: '约 360 km，高速为主约 5.5 小时', route: ['kushiro', 'tsurui', 'akan', '~honbetsu', 'obihiro', '~tokachi', '~shimukappu', 'cts'],
-      stops: [['7:30', '釧路出发，北上鶴居村，平直路', 'new'], ['8:15', '鶴見台：丹顶鹤早上来吃饭，看 30 分钟'],
-        ['9:15', '阿寒国際ツルセンター（グルス）：投食场看鹤', 'opt'], ['10:15', '道東道 阿寒IC → 本別 → 音更帯広IC（阿寒～本別一段免费）', 'new'],
-        ['11:45', '帯広午饭吃豚丼，六花亭本店买点心'], ['13:15', '道東道 音更帯広IC → 千歳恵庭JCT。占冠～トマム一带是山区，趁天亮过', 'pro'],
-        ['16:00', '千歳加满油，在千歳市区或机场吃晚饭'], ['18:30', '还车（起飞前 3 小时，有送迎）'],
-        ['21:45', '新千岁起飞，23:30 到羽田']],
       notes: ['最长的一天，但大半是高速。时间紧就跳过阿寒国際ツルセンター，只看鶴見台', '道東道冬天偶尔因暴风雪封路；封了走国道 274 号要多 1～2 小时，航班晚，来得及',
         '23:30 到羽田，电车可能只剩末班或没了，回家方式先查好（深夜巴士、出租车）', '新千岁冬天常因下雪延误，起飞前查航班状态'] },
-  ];
+  ]);
 }
 
 
@@ -907,20 +1052,27 @@ function renderSummary(plan) {
 
 function renderDay(plan, i) {
   const d = plan.days[i], n = plan.days.length;
-  const stops = d.stops.map(([t, txt, tag]) => {
+  const stopsHtml = list => list.map(([t, txt, tag]) => {
     const tg = tag === 'pro' ? '<span class="tag pro">老手开</span>' : tag === 'new' ? '<span class="tag new">新手可练</span>' : tag === 'opt' ? '<span class="tag opt">可选</span>' : '';
     return `<li><span class="t num">${t}</span><span>${txt}${tg}</span></li>`;
   }).join('');
-  const notes = d.notes ? `<div class="note"><ul>${d.notes.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
+  const notesHtml = list => list && list.length ? `<div class="note"><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
   const stay = d.stay ? `<div class="stay"><span class="k">住</span><span>${PLACES[d.stay[0]][0]} · ${d.stay[1]}</span>${d.stay[3] ? '<span class="onsen">温泉</span>' : ''}<span class="p num">${yen(d.stay[2])}<small> / 4 人${d.stay[4] ? '（估）' : ''}</small></span></div>`
     : `<div class="stay"><span class="k">回</span><span>当天飞回东京</span></div>`;
+  // 左栏 30 km/h（大雪天），右栏 50 km/h（主行程）
+  const card = (v, label, cls) => `<article class="day ${cls}" style="--dc:${dayColor(i)}">
+      <div class="pace-tag">${label}</div>
+      <div class="day-head"><span class="day-no">第 ${i + 1} 天</span><span class="day-date">${d.date}</span>${v.km ? `<span class="day-km">${v.km}</span>` : ''}<span class="day-title">${d.title}</span></div>
+      <ul class="stops">${stopsHtml(v.stops)}</ul>${notesHtml(v.notes)}${stay}</article>`;
+  const slow = d.slow || { km: d.km, stops: d.stops, notes: ['这天开得少，30 km/h 也基本照常'] };
   $('#days').innerHTML = `<div class="day-nav">
       <button data-step="-1" ${i === 0 ? 'disabled' : ''}>‹ 前一天</button>
       <span class="num">第 ${i + 1} / ${n} 天</span>
       <button data-step="1" ${i === n - 1 ? 'disabled' : ''}>后一天 ›</button></div>
-    <article class="day" style="--dc:${dayColor(i)}">
-      <div class="day-head"><span class="day-no">第 ${i + 1} 天</span><span class="day-date">${d.date}</span>${d.km ? `<span class="day-km">${d.km}</span>` : ''}<span class="day-title">${d.title}</span></div>
-      <ul class="stops">${stops}</ul>${notes}${stay}</article>`;
+    <div class="day-pair">
+      ${card(slow, '左：按 30 km/h（大雪、结冰、能见度差）', 'slow')}
+      ${card(d, '右：按 50 km/h（压雪路面，主行程）', 'main')}
+    </div>`;
 }
 
 function renderPlans(cur) {
@@ -962,4 +1114,18 @@ renderSpots(spotLayer);
 const fromHash = () => show((location.hash.slice(1) || 'l1').toUpperCase());
 window.addEventListener('hashchange', fromHash);
 fromHash();
+</script>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const secs = links.map(a => document.getElementById(a.hash.slice(1)));
+  const mark = () => {
+    let cur = 0;
+    secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top < 120) cur = k; });
+    links.forEach((a, k) => a.classList.toggle('on', k === cur));
+  };
+  addEventListener('scroll', mark, { passive: true }); mark();
+  // 网址的 #l1～#l4 用来切换方案，所以索引不改网址，只滚动
+  links.forEach((a, k) => a.addEventListener('click', e => { e.preventDefault(); secs[k].scrollIntoView({ behavior: 'smooth' }); }));
+})();
 </script>
