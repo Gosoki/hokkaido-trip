@@ -392,7 +392,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   <section class="spots-sec" id="sec-spots" aria-labelledby="spots-h">
     <div>
       <h2 id="spots-h">冬天值得绕一下的景点</h2>
-      <p class="muted" style="margin:4px 0 0">大多没排进逐日行程，自己挑。编号和地图上的 ◆ 对应，在地图上鼠标移到 ◆ 上就弹出卡片，点一下固定。营业时间多来自观光网站转载，有的说法不一，出发前打电话确认。照片大多不是冬天拍的，点「看照片」搜冬天的样子。</p>
+      <p class="muted" style="margin:4px 0 0">大多没排进逐日行程，自己挑。编号和地图上的 ◆ 对应，在地图上点一下 ◆ 弹出卡片。营业时间多来自观光网站转载，有的说法不一，出发前打电话确认。照片大多不是冬天拍的，点「看照片」搜冬天的样子。</p>
       <p class="muted" style="margin:6px 0 0"><b>评分</b>：★★★ 一生难忘、这里独有、秘境或有纪念意义（地图上带金圈）；★★ 值得专门绕一下；★ 顺路可以停；「可跳过」不绕也行。滑雪场按值不值得专门去滑打分。下面勾选只看想看的分数，和地图上方的勾选同步。</p>
       <p class="score-pick" style="margin:8px 0 0"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label><label class="wild-pick"><input type="checkbox">只看野汤 ♨</label></p>
       <p class="muted" style="margin:6px 0 0"><b>野汤</b>：免费或几乎免费、没人管或当地人自己管的露天温泉，大多混浴、没有像样的更衣处，带浴巾和拖鞋。勾「只看野汤」后不管评分全部显示。</p>
@@ -1374,7 +1374,7 @@ function spotInner(p, i) {
   <p class="links"><a href="${gmap(p.mq)}" target="_blank" rel="noopener">Google 地图</a><a href="${gimg(p.iq)}" target="_blank" rel="noopener">看照片</a></p>
   ${p.credit ? `<p class="credit">图：${p.page ? `<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</p>` : ''}</div>`;
 }
-// 地图上的标点：景点是菱形，滑雪场是三角，3 分的带金圈；鼠标移上去或点一下弹出卡片
+// 地图上的标点：景点是菱形，滑雪场是三角，3 分的带金圈；点一下弹出卡片
 function renderSpots(layer) {
   layer.clearLayers(); updateDist();
   SPOTS.forEach((p, i) => {
@@ -1383,7 +1383,6 @@ function renderSpots(layer) {
     const m = L.marker([p.lat, p.lon], { icon, title: p.name, riseOnHover: true, zIndexOffset: scoreOf(p) * 100 });
     m.bindPopup(() => spotInner(p, i), { className: 'spot-popup', maxWidth: 290, minWidth: 260, autoPanPadding: [16, 16] });
     if (p.famous) m.bindTooltip(esc(p.famous), { permanent: true, direction: p.labelLeft ? 'left' : 'right', offset: [p.labelLeft ? -10 : 10, 0], className: 'famous-label' });
-    m.on('mouseover', () => m.openPopup());
     layer.addLayer(m);
   });
 }
