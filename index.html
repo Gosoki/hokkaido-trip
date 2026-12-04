@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北海道一圈 12/30～1/8：4 人，最北宗谷岬＋最东纳沙布岬（5 个版本）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+/* 布局：顶部选方案 + 费用对比；下方左侧地图（宽屏时跟随滚动），右侧逐日行程；手机上单列 */
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #15212b; --muted: #5a6a77; --line: #d6dee4;
+  --accent: #c42f3a; --accent-soft: #f6e3e4; --pin: #cf9512; --pin-ink: #94680a;
+  --sea: #cddfea; --land: #fbfcfd; --lake: #b9d2e2; --coast: #9fb6c6;
+  --d1: #2b78b5; --d2: #23938a; --d3: #8a64c4; --d4: #c98222; --d5: #cf4d7a; --d6: #5b7c2b; --d7: #6f7f8c; --d8: #a8553a; --d9: #3f8f5a; --d10: #8c6d1f;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans", sans-serif;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e151b; --surface: #16212a; --fg: #e5ecf1; --muted: #93a4b1; --line: #2a3843;
+  --accent: #ef6168; --accent-soft: #3a1f24; --pin: #e3b23c; --pin-ink: #e3b23c;
+  --sea: #10202c; --land: #1c2a34; --lake: #0d1b25; --coast: #35505f;
+  --d1: #5ca6df; --d2: #45c1b2; --d3: #b092e8; --d4: #e9a94d; --d5: #ec81a6; --d6: #93b85a; --d7: #a3b1bc; --d8: #e08b6e; --d9: #6fc28a; --d10: #d4b45a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e151b; --surface: #16212a; --fg: #e5ecf1; --muted: #93a4b1; --line: #2a3843;
+  --accent: #ef6168; --accent-soft: #3a1f24; --pin: #e3b23c; --pin-ink: #e3b23c;
+  --sea: #10202c; --land: #1c2a34; --lake: #0d1b25; --coast: #35505f;
+  --d1: #5ca6df; --d2: #45c1b2; --d3: #b092e8; --d4: #e9a94d; --d5: #ec81a6; --d6: #93b85a; --d7: #a3b1bc; --d8: #e08b6e; --d9: #6fc28a; --d10: #d4b45a;
+  color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-family: var(--font-display); font-size: clamp(28px, 4.2vw, 42px); line-height: 1.2; letter-spacing: .02em; }
+h2 { font-size: 18px; font-weight: 700; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--muted); }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 8px; }
+header p { margin: 0; max-width: 70ch; color: var(--muted); }
+
+/* 方案选择 */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 700px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.plan { all: unset; box-sizing: border-box; cursor: pointer; background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; position: relative; }
+.plan:hover { border-color: var(--muted); }
+.plan:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plan[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.plan .id { font-weight: 700; font-size: 16px; }
+.plan .star { position: absolute; top: 10px; right: 12px; font-size: 11px; color: var(--accent); background: var(--accent-soft);
+  padding: 1px 7px; border-radius: 99px; letter-spacing: .05em; }
+.plan .total { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.plan .total small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.plan .meta { font-size: 13px; color: var(--muted); }
+
+/* 费用对比 */
+.cost { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 12px; }
+.cost-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.bars { display: grid; gap: 6px; }
+.bar-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 52px 1fr 64px; gap: 10px; align-items: center;
+  cursor: pointer; padding: 3px 4px; border-radius: 6px; }
+.bar-row:hover { background: var(--bg); }
+.bar-row:focus-visible { outline: 2px solid var(--accent); }
+.bar-row[aria-pressed="true"] .bar-label, .bar-row[aria-pressed="true"] .bar-total { color: var(--accent); font-weight: 700; }
+.bar-label { font-weight: 500; }
+.bar { display: flex; height: 16px; border-radius: 4px; overflow: hidden; background: var(--bg); }
+.bar span { display: block; height: 100%; }
+.bar span + span { box-shadow: -1px 0 0 var(--surface); }
+.bar-total { text-align: right; }
+
+/* 方案详情 */
+.detail { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); } }
+.left { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 14px; }
+@media (max-width: 900px) { .left { position: static; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.mapbox { padding: 10px; }
+.mapbox svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.map-note { font-size: 12px; color: var(--muted); padding: 6px 6px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.daykey { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 6px 2px; }
+.daykey button { all: unset; cursor: pointer; font-size: 12.5px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.daykey button:hover, .daykey button.on { border-color: currentColor; }
+.daykey button:focus-visible { outline: 2px solid var(--accent); }
+.daykey i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+svg .sea { fill: var(--sea); }
+svg .land { fill: var(--land); stroke: var(--coast); stroke-width: 1; }
+svg .lake { fill: var(--lake); stroke: var(--coast); stroke-width: .6; }
+svg .spit { fill: none; stroke: var(--land); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+svg .spit-edge { fill: none; stroke: var(--coast); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+svg .sea-label { fill: var(--muted); font-size: 18px; letter-spacing: .3em; opacity: .7; }
+svg .route { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s, stroke-width .2s; }
+svg.focus .route { opacity: .13; }
+svg.focus .route.on { opacity: 1; stroke-width: 7; }
+svg .stop { fill: var(--surface); stroke: var(--fg); stroke-width: 2; }
+svg .night { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+svg .night-num { fill: #fff; font-size: 13px; font-weight: 700; }
+svg .lbl { fill: var(--fg); font-size: 17px; paint-order: stroke; stroke: var(--land); stroke-width: 5px; stroke-linejoin: round; }
+svg .lbl.big { font-size: 20px; font-weight: 700; }
+svg .scale { stroke: var(--fg); stroke-width: 2; }
+svg .scale-t { fill: var(--muted); font-size: 15px; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; font-size: 13.5px; }
+@media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+.facts div { display: grid; gap: 0; }
+.facts b { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
+.breakdown { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
+.breakdown td { padding: 4px 0; border-top: 1px solid var(--line); }
+.breakdown td:not(:first-child), .breakdown th { text-align: right; }
+.breakdown th { font-weight: 500; font-size: 12px; color: var(--muted); padding: 0 0 2px 12px; }
+.breakdown td + td { padding-left: 12px; }
+.breakdown tr:last-child td { font-weight: 700; }
+.breakdown i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; }
+
+/* 逐日 */
+.days { display: grid; gap: 14px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; display: grid; gap: 10px;
+  border-left: 5px solid var(--dc); min-width: 0; }
+.day.on { box-shadow: 0 0 0 1.5px var(--dc); }
+.day-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.day-no { font-weight: 700; color: var(--dc); }
+.day-date { font-weight: 700; font-size: 16px; }
+.day-title { flex-basis: 100%; font-size: 14.5px; color: var(--muted); }
+.day-km { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.stops li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.55; }
+.stops .t { color: var(--muted); font-size: 13px; padding-top: 1px; }
+.stops strong { font-weight: 700; }
+.tag { display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.tag.pro { background: var(--accent-soft); color: var(--accent); }
+.tag.new { border: 1px solid var(--d2); color: var(--d2); }
+.tag.opt { border: 1px solid var(--line); color: var(--muted); }
+.note { font-size: 13px; background: var(--bg); border-radius: 8px; padding: 8px 12px; }
+.note ul { margin: 0; padding-left: 1.1em; }
+.stay { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 14px; }
+.stay .k { font-size: 12px; padding: 0 8px; border-radius: 4px; background: var(--fg); color: var(--surface); }
+.stay .p { margin-left: auto; font-weight: 700; }
+.stay .p small { font-weight: 400; color: var(--muted); }
+.onsen { font-size: 11.5px; color: var(--d1); border: 1px solid var(--d1); padding: 0 6px; border-radius: 99px; }
+
+/* 改日期看费用 */
+.dates { display: grid; gap: 16px; padding: 18px 20px; }
+.fare-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 700px) { .fare-charts { grid-template-columns: minmax(0, 1fr); } }
+.fare-charts figure { margin: 0; min-width: 0; }
+.fare-charts figcaption { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.vbars { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; height: 150px; align-items: end;
+  background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%); padding-bottom: 0; position: relative; }
+.vbars .col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
+.vbars .b { width: 100%; max-width: 22px; background: var(--d1); border-radius: 4px 4px 0 0; min-height: 2px; }
+.vbars .col.na .b { background: transparent; }
+.vbars .col:hover .b { filter: brightness(1.15); }
+.vbars .v { position: absolute; font-size: 11px; color: var(--fg); white-space: nowrap; transform: translateY(-3px); }
+.vbars-x { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 4px; }
+.vbars-x span { white-space: nowrap; overflow: hidden; }
+.heat-wrap { overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 3px; font-size: 13px; min-width: 880px; width: 100%; }
+.heat th { font-weight: 500; color: var(--muted); font-size: 12px; padding: 2px 4px; white-space: nowrap; }
+.heat th.corner { text-align: left; width: 1%; }
+.heat tbody th { width: 1%; }
+.heat thead th { text-align: center; }
+.heat tbody th { text-align: right; }
+.heat td { text-align: center; padding: 0; border-radius: 5px; }
+.heat td button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 7px 2px 5px; border-radius: 5px; cursor: pointer; color: var(--fg); line-height: 1.15; }
+.heat td button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.heat td button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg) inset; font-weight: 700; }
+.heat td small { display: block; font-size: 10px; color: var(--muted); min-height: 1.1em; }
+.heat td.na { background: transparent; }
+.heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; color: var(--muted); }
+.ramp { display: inline-flex; gap: 2px; align-items: center; }
+.ramp i { display: inline-block; width: 26px; height: 12px; border-radius: 3px; font-style: normal; }
+.ramp b { font-weight: 400; font-size: 11.5px; margin: 0 4px; }
+.date-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; background: var(--bg); border-radius: 10px; padding: 14px 16px; }
+@media (max-width: 700px) { .date-detail { grid-template-columns: minmax(0, 1fr); } }
+.date-detail h3 { margin: 0 0 4px; font-size: 16px; }
+.date-detail .big { font-size: 26px; font-weight: 700; }
+.date-detail .diff { font-size: 13px; }
+.date-detail table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.date-detail td { padding: 3px 0; border-top: 1px solid var(--line); }
+.date-detail td:last-child { text-align: right; }
+.date-detail .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.date-detail .links button { all: unset; cursor: pointer; font-size: 12.5px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
+.date-detail .links button:hover { border-color: var(--accent); color: var(--accent); }
+.date-detail .links button:focus-visible { outline: 2px solid var(--accent); }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--fg); color: var(--surface); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+
+/* 为什么这样安排 */
+.why { display: grid; gap: 12px; padding: 18px 20px; }
+.why dl { margin: 0; display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); font-size: 14px; }
+.why dt, .why dd { margin: 0; padding: 8px 0; border-top: 1px solid var(--line); }
+.why dt { font-weight: 700; padding-right: 16px; }
+.why dd { color: var(--muted); }
+@media (max-width: 640px) {
+  .why dl { grid-template-columns: minmax(0, 1fr); }
+  .why dd { border-top: 0; padding-top: 0; }
+}
+
+/* 底部 */
+.tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.tips h3 { font-size: 15px; margin-bottom: 6px; }
+.tips ul { margin: 0; padding-left: 1.1em; font-size: 13.5px; display: grid; gap: 3px; }
+.tel { user-select: all; font-variant-numeric: tabular-nums; }
+footer { font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { svg .route { transition: none; } }
+.heat td.col-gap { width: 6px; }
+.dir-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.dir-key b { font-weight: 700; }
+
+/* 单看机票 */
+.fares { display: grid; gap: 14px; padding: 18px 20px; }
+.fares h3 { font-size: 15px; }
+.fare-tbl { border-collapse: separate; border-spacing: 3px; font-size: 13.5px; width: 100%; min-width: 640px; }
+.fare-tbl th { font-weight: 500; color: var(--muted); font-size: 12px; padding: 2px 6px; white-space: nowrap; }
+.fare-tbl thead th { text-align: center; }
+.fare-tbl thead th small { display: block; font-size: 10.5px; font-weight: 400; }
+.fare-tbl th.grp { color: var(--fg); border-bottom: 1px solid var(--line); }
+.fare-tbl tbody th { text-align: right; width: 1%; }
+.fare-tbl td { text-align: center; padding: 6px 4px 4px; border-radius: 5px; line-height: 1.2; }
+.fare-tbl td small { display: block; font-size: 10.5px; color: var(--muted); }
+.fare-tbl td.na { color: var(--muted); }
+.fare-tbl td.min { color: var(--accent); font-weight: 700; box-shadow: 0 0 0 1.5px var(--accent) inset; }
+.fly-tbl { border-collapse: collapse; font-size: 13.5px; width: 100%; min-width: 640px; }
+.fly-tbl th, .fly-tbl td { padding: 6px 8px; border-top: 1px solid var(--line); text-align: left; }
+.fly-tbl thead th { font-weight: 500; color: var(--muted); font-size: 12px; border-top: 0; white-space: nowrap; }
+.fly-tbl .r { text-align: right; white-space: nowrap; }
+.fly-tbl button { all: unset; cursor: pointer; font-weight: 700; padding: 0 9px; border: 1px solid var(--line); border-radius: 99px; }
+.fly-tbl button:hover { border-color: var(--accent); color: var(--accent); }
+.fly-tbl button:focus-visible { outline: 2px solid var(--accent); }
+.spots-sec { display: grid; gap: 12px; }
+.spots-sec h2, .spots-sec h3 { margin: 0; }
+.spots { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.spot { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.spot img, .spot .noimg { width: 100%; height: 170px; object-fit: cover; display: block; background: var(--accent-soft); }
+.spot .noimg { display: grid; place-items: center; font-size: 12.5px; color: var(--muted); padding: 0 16px; text-align: center; box-sizing: border-box; }
+.spot-body { padding: 12px 14px 14px; display: grid; gap: 6px; font-size: 13.5px; }
+.spot-body h4 { margin: 0; font-size: 15.5px; }
+.spot-body p { margin: 0; }
+.spot-body .muted { font-size: 12.5px; }
+.spot-body .when b { display: block; font-size: 11.5px; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.spot-body .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.spot-body .links a { font-size: 12.5px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--accent); text-decoration: none; }
+.spot-body .links a:hover { border-color: var(--accent); }
+.spot-body .credit { font-size: 11px; color: var(--muted); }
+/* SPOTS-CSS-BEGIN */
+.mapbox { position: relative; }
+svg .pin { cursor: pointer; }
+svg .pin:focus { outline: none; }
+svg .pin rect { fill: var(--pin); stroke: var(--surface); stroke-width: 2; }
+svg .pin.luck rect { fill: var(--surface); stroke: var(--pin); stroke-width: 2.5; }
+svg .pin.skip rect { fill: var(--muted); opacity: .6; }
+svg .pin text { font-size: 9px; letter-spacing: -.03em; font-weight: 700; fill: #fff; pointer-events: none; }
+svg .pin.luck text { fill: var(--pin-ink); }
+svg .pin:hover rect, svg .pin.on rect, svg .pin:focus-visible rect { stroke: var(--fg); stroke-width: 3; }
+.map-note label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.map-note .pin-key { display: inline-block; width: 9px; height: 9px; transform: rotate(45deg); border-radius: 1.5px; background: var(--pin); margin: 0 3px 0 2px; }
+.map-note .pin-key.luck { background: none; border: 2px solid var(--pin); box-sizing: border-box; }
+.map-note .pin-key.skip { background: var(--muted); opacity: .6; }
+.spot-pop { position: absolute; z-index: 20; width: min(300px, calc(100% - 12px)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .22); overflow: hidden; }
+.spot-pop img, .spot-pop .noimg { width: 100%; height: 140px; object-fit: cover; display: block; background: var(--accent-soft); }
+.spot-pop .noimg { display: grid; place-items: center; font-size: 12.5px; color: var(--muted); }
+.spot-body .num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border-radius: 6px; font-size: 11.5px; margin-right: 6px; background: var(--pin); color: #fff; vertical-align: 2px; }
+.spot-body .num.luck { background: none; border: 2px solid var(--pin); color: var(--pin-ink); }
+.spot-body .num.skip { background: var(--muted); }
+.spot-body .kind { font-size: 11.5px; color: var(--muted); letter-spacing: .06em; }
+.spots.skip .spot img, .spots.skip .spot .noimg { height: 110px; }
+/* SPOTS-CSS-END */
+</style>
+
+<div class="wrap">
+  <header>
+        <div class="eyebrow">4 人 · 东京⇄新千岁往返 · 12/30（三）～1/8（五）10 天 9 晚 · 新千岁借还车</div>
+    <h1>北海道一圈：最北和最东</h1>
+    <p>4 个人，12/30 从东京飞新千岁，1/8 飞回来。从新千岁出发绕北海道东北半边一圈，最北到宗谷岬，最东到纳沙布岬，元旦在其中一个岬看初日の出。条件：旭川最多住 1 晚（顺时针第一晚直接开到名寄）；过了音威子府就往海边去，沿日本海的オロロンライン开到稚内；根室住 2 晚；按「一天开车、一天逛」排。5 个版本：顺时针（先北后东）3 个，反方向（先东后北）2 个，点版本可以切换。</p>
+  </header>
+
+  <section class="plans" id="plans" aria-label="选择版本"></section>
+
+  <section class="cost" aria-labelledby="cost-h">
+    <div class="cost-head">
+      <h2 id="cost-h">每人花费（右边小字是 4 人合计）</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="muted" style="font-size:12.5px">机票、租车、住宿是 2026-12-04 查到的实价（住宿按 4 位大人查）；油费、高速费、吃饭、门票是估的。不含家到羽田的交通和纪念品。</div>
+  </section>
+
+  <section class="detail">
+    <div class="left">
+      <div class="card mapbox">
+        <svg id="map" viewBox="0 0 642 600" role="img" aria-label="北海道路线示意图"></svg>
+        <div class="spot-pop" id="spot-pop" hidden></div>
+        <div class="daykey" id="daykey"></div>
+        <div class="map-note"><span>红色圆点 = 过夜地，数字是第几晚</span><span>直线连接，只示意顺序，不是实际道路</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label></div>
+      </div>
+      <div class="card" id="summary"></div>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+<!-- SPOTS-SEC-BEGIN -->
+  <section class="spots-sec" aria-labelledby="spots-h">
+    <div>
+      <h2 id="spots-h">冬天值得绕一下的景点</h2>
+      <p class="muted" style="margin:4px 0 0">大多没排进逐日行程，自己挑。编号和地图上的 ◆ 对应，在地图上鼠标移到 ◆ 上就弹出卡片，点一下固定。营业时间多来自观光网站转载，有的说法不一，出发前打电话确认。照片大多不是冬天拍的，点「看照片」搜冬天的样子。</p>
+    </div>
+    <h3>比较稳</h3>
+    <div class="spots" id="spots-go"></div>
+    <h3>看运气</h3>
+    <div class="spots" id="spots-luck"></div>
+    <h3>这次日期不建议</h3>
+    <div class="spots skip" id="spots-skip"></div>
+    <p class="muted" style="font-size:12.5px;margin:0"><b>另外查过、年末年初去不了的（地图上没标）：</b>猿払エサヌカ線（冬季封路）、稚内公園 氷雪の門（冬季闭园）、稚内 大沼（11/26～1/28 休，冬天没有天鹅）、抜海駅（2025 年已废站）、サロマ湖キムアネップ岬和幌岩山展望台（冬季封闭或没查到）、ガリンコ号（1 月中旬才开）、開陽台展望館和霧多布湿原センター（冬季或 1 月上旬休馆）、落石岬（只能步行 2 km 木道）、落石ネイチャークルーズ（冬季运营没查到）、夕張石炭博物館（冬季休馆）。</p>
+  </section>
+<!-- SPOTS-SEC-END -->
+  <section class="card fares" aria-labelledby="price-h">
+    <div>
+      <h2 id="price-h">查到的价格</h2>
+      <p class="muted" style="margin:4px 0 0">2026-12-04 查。机票每人单程（Google Flights）；租车 4 人坐的车总价，含免责补偿和税（たびらいレンタカー）；住宿 4 位大人一晚的总价（Google Hotels，按每一晚的日期查，多半是 2 间房或 1 间 4 人房）。</p>
+    </div>
+    <h3>机票（每人单程）</h3>
+    <div class="heat-wrap"><table class="fly-tbl num">
+      <thead><tr><th>日期</th><th>班次</th><th>航司</th><th class="r">价格</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">12/30 去</th><td>羽田 8:15→新千岁 9:45</td><td>AIRDO</td><td class="r"><b>21,185</b></td><td>5 个版本都用这班。13:50 以后几班也是这个价，但到了就天黑</td></tr>
+        <tr><th scope="row">12/30 去</th><td>羽田 6:50 / 21:30 起飞</td><td>AIRDO</td><td class="r">20,745</td><td>6:50 太早，21:30 到了只能住千歳</td></tr>
+        <tr><th scope="row">12/30 去</th><td>成田 15:35→新千岁 17:25</td><td>Peach</td><td class="r">22,950</td><td>年底 LCC 反而比 AIRDO 贵</td></tr>
+        <tr><th scope="row">1/8 回</th><td>新千岁 19:30→羽田 21:15</td><td>JAL</td><td class="r"><b>16,070</b></td><td>5 个版本都用这班。20:10、20:55 也是这个价</td></tr>
+        <tr><th scope="row">1/8 回</th><td>新千岁 18:00→羽田 19:45</td><td>JAL</td><td class="r">18,600</td><td>想早点到家就坐这班，贵 2,530</td></tr>
+        <tr><th scope="row">1/8 回</th><td>新千岁 18:10 / 20:40→成田</td><td>ジェットスター</td><td class="r">12,700</td><td>LCC，加托运行李费和成田到家的车费就差不多了</td></tr>
+      </tbody></table></div>
+    <h3>租车（新千歳空港借还，12/30 10:30～1/8 16:30，9 泊 10 日，5 人座、4WD 确约、雪胎）</h3>
+    <div class="heat-wrap"><table class="fly-tbl num">
+      <thead><tr><th>车行</th><th>车型</th><th class="r">总价</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>ホンダレンタカー 千歳空港店</td><td>シャトル指定（旅行车）</td><td class="r"><b>91,800</b></td><td>两个最省版用这个。后备箱大，放 4 个箱子；NOC 全包的方案 99,800；新手驾照能不能租要先问</td></tr>
+        <tr><td>ホンダレンタカー 千歳空港店</td><td>フリードプラス指定</td><td class="r">94,900</td><td>NOC 全包 115,000</td></tr>
+        <tr><td>タイムズ 新千歳空港店</td><td>プリウス指定（混动）</td><td class="r"><b>117,500</b></td><td>其余 3 个版本用这个，另加安心补偿 10 天约 11,000。官方写明不限驾照年数。后备箱比シャトル小，4 个大箱子可能放不下</td></tr>
+        <tr><td>ホンダレンタカー 千歳空港店</td><td>ヴェゼルハイブリッド指定（SUV）</td><td class="r">120,100</td><td>NOC 全包 128,100</td></tr>
+        <tr><td>ニッポン 新千歳空港営業所</td><td>インプレッサ、クロストレック等（旅行车）</td><td class="r">143,000</td><td></td></tr>
+        <tr><td>タイムズ 新千歳空港店</td><td>CX-5 同クラス（SUV）</td><td class="r">152,300</td><td>雪路更稳、空间更大</td></tr>
+        <tr><td>オリックス 新千歳空港店</td><td>CX-5、ヴェゼル同クラス</td><td class="r">154,242</td><td>含基本道路救援</td></tr>
+      </tbody></table></div>
+    <h3>住宿：顺时针（L1～L3，4 人一晚）</h3>
+    <div class="heat-wrap"><table class="fly-tbl num">
+      <thead><tr><th>晚上</th><th>地点</th><th>最便宜（L2）</th><th>标准（L1）</th><th>温泉（L3）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">12/30</th><td>名寄</td><td>森のなかヨックル 14,300</td><td>ホテルマイステイズ名寄 17,044</td><td>美し乃湯温泉 38,610</td></tr>
+        <tr><th scope="row">12/31</th><td>稚内</td><td>THE STAY WAKKANAI 26,800</td><td>同左</td><td>同左（ドーミーイン这晚 55,444）</td></tr>
+        <tr><th scope="row">1/1</th><td>稚内</td><td>casa hotel wakkanai 15,252</td><td>ドーミーイン稚内 22,124</td><td>同 L1（大浴场）</td></tr>
+        <tr><th scope="row">1/2</th><td>紋別</td><td>紋別プリンスホテル 21,522</td><td>同左</td><td>同左（这晚只查到 2 家）</td></tr>
+        <tr><th scope="row">1/3</th><td>網走</td><td>ビジネスホテル幸楽 14,266</td><td>ルートイン網走駅前 19,800</td><td>能取の荘 かがり屋 26,740</td></tr>
+        <tr><th scope="row">1/4、1/5</th><td>根室</td><td>ホテルニューねむろ 17,800</td><td>同左</td><td>ホテル ねむろ 海陽亭 19,800（大浴场）</td></tr>
+        <tr><th scope="row">1/6</th><td>釧路</td><td>ホテルアクシアイン釧路 13,770</td><td>ホテルエリアワン釧路 14,442</td><td>ドーミーインPREMIUM釧路 约 25,000（估）</td></tr>
+        <tr><th scope="row">1/7</th><td>十勝</td><td>ホテルパコ帯広中央 约 11,500（估）</td><td>テトラリゾート十勝川 19,745</td><td>十勝川温泉 ホテル大平原 26,180</td></tr>
+      </tbody></table></div>
+    <h3>住宿：反方向（L4、L5，4 人一晚）</h3>
+    <div class="heat-wrap"><table class="fly-tbl num">
+      <thead><tr><th>晚上</th><th>地点</th><th>最便宜（L5）</th><th>标准（L4）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">12/30</th><td>帯広</td><td>ホテルパコ帯広中央 11,520</td><td>コンフォートホテル帯広 约 14,400（估）</td></tr>
+        <tr><th scope="row">12/31、1/1</th><td>根室</td><td>ホテルニューねむろ 32,100</td><td>同左（网上只剩这家）</td></tr>
+        <tr><th scope="row">1/2</th><td>網走</td><td>ビジネスホテル幸楽 14,266</td><td>ルートイン網走駅前 20,900</td></tr>
+        <tr><th scope="row">1/3</th><td>紋別</td><td>ホテルオホーツクパレス紋別 18,414</td><td>同左</td></tr>
+        <tr><th scope="row">1/4、1/5</th><td>稚内</td><td>ゲストハウス モシリパ 14,748</td><td>ドーミーイン稚内 19,852</td></tr>
+        <tr><th scope="row">1/6</th><td>名寄</td><td>森のなかヨックル 14,300</td><td>ホテルマイステイズ名寄 21,791</td></tr>
+        <tr><th scope="row">1/7</th><td>旭川</td><td>旭川トーヨーホテル 14,790</td><td>A-GATE HOTEL 旭川 18,368</td></tr>
+      </tbody></table></div>
+    <p class="muted" style="font-size:12.5px;margin:0">年末年初房很少：12/31 稚内只剩 5 家左右、根室 12/31～1/1 网上只剩 1 家，定了就早订（选能免费取消的）。ゲストハウス可能是多人间，订的时候看房型；かがり屋、大平原的价可能含餐。标「估」的是没查到那天 4 人价，用别的日期或 2 人价推的。</p>
+  </section>
+
+  <section class="card why" aria-labelledby="why-h">
+    <h2 id="why-h">为什么这样安排</h2>
+    <dl>
+      <dt>顺时针还是反方向</dt><dd>两个方向元旦都能看初日の出：顺时针在最北的宗谷岬，反方向在最东的纳沙布岬。顺时针（L1～L3）跨年在稚内，房还订得到，GIZA 正好错过（12/29～1/3 休），最后两天经鹤居看丹顶鹤、住十勝川温泉，再开 180 km 回新千岁。反方向（L4、L5）跨年在根室，房只剩 1 家、贵近一倍，饭店也多半休息；好处是最后一天从旭川只开 160 km，还能去旭山動物園</dd>
+      <dt>多出来的一天用来拆长路</dt><dd>原来 9 天时，顺时针最后一天要从釧路开 300 km、反方向倒数第二天要开 270 km。现在 10 天：顺时针在十勝川温泉多住一晚，反方向在名寄多住一晚，每天都不超过约 260 km</dd>
+      <dt>音威子府之后走日本海边</dt><dd>音威子府在内陆，离日本海（天塩）约 70 km，离鄂霍次克海（浜頓別）约 50 km。选了往西：沿天塩川到幌延、天塩，再走オロロンライン到稚内，能看到利尻富士，而且另一段沿鄂霍次克海开时不会重复</dd>
+      <dt>旭川只住 1 晚</dt><dd>顺时针第一天直接开到名寄（约 230 km，旭川只路过吃午饭），不住旭川。反方向只住最后一晚，好去旭山動物園</dd>
+      <dt>根室住 2 晚</dt><dd>纳沙布岬有两次日出机会：一天阴天还有另一天。中间那天整天逛根室半岛、春国岱、風蓮湖</dd>
+      <dt>新千岁进出</dt><dd>12/30 去 21,185、1/8 回 16,070，比飞钏路、稚内便宜；同一家店借还，没有异地还车费。回程选 19:30 那班，最后一天不用赶</dd>
+      <dt>开车日和逛日交替</dt><dd>开车日 200～260 km；逛日只挪 80～190 km，景点集中放在这几天，也给前一天的坏天气兜底</dd>
+      <dt>4 人怎么算</dt><dd>机票、吃饭（每人每天约 4,000）、门票（每天约 1,000）按人算；租车、油费（每车约 20,000）、高速费（每车约 13,800）4 人分；住宿是 4 位大人一晚的实价 ÷ 4。车要选后备箱放得下 4 个箱子的</dd>
+      <dt>不去美瑛白金青い池</dt><dd>冬天池面结冰盖雪，看不到蓝色的水，只有傍晚的点灯；去一趟要从旭川来回约 100 km，这次就没排</dd>
+      <dt>看不到流冰</dt><dd>網走流冰平年 1/22 才来；紋別ガリンコ号 1 月中旬才开。網走的流氷館一年四季都能摸到真的流冰</dd>
+    </dl>
+  </section>
+
+  <section class="tips">
+    <div class="card">
+      <h3>天气不好的备案</h3>
+      <ul>
+        <li>オロロンライン（道道 106 号）冬天地吹雪多，沿途几乎没有房子和加油站：起风就改走内陆的国道 40 号（幌延↔豊富↔稚内）</li>
+        <li>国道 238 号（稚内～紋別）以前因暴风雪封过路（2024 年 1 月猿払～稚内）：封了就在稚内或紋別多住一晚，后面的逛日改成开车日</li>
+        <li>根北峠（国道 244 号）常因吹雪封路：改走斜里↔国道 391 号↔弟子屈↔中標津，多约 1 小时</li>
+        <li>道東道封路：走国道 274 号（日勝峠）或 38 号（狩勝峠）一般道，都要翻山，多 1～2 小时</li>
+        <li>住宿都订能免费取消的；每天早上看道路信息 road-info-prvs.mlit.go.jp</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>开车分工</h3>
+      <ul>
+        <li>老手开：オロロンライン、地吹雪时的国道 238 号、根北峠山路、道東道占冠一带的山区、清晨去纳沙布岬和宗谷岬</li>
+        <li>新手可以练：道央道的高速路段（白天、没下雪时）、旭川和稚内市区、根室到厚岸的平直路、標津到根室、鶴居一带</li>
+        <li>新手车前后贴初心者マーク；车距保持平时 2 倍以上，不急刹、不急打方向</li>
+        <li>4 个人里会开的都登记为驾驶员，轮流开；日落约 15:50～16:10（根室最早），每天 15:30 前到住的地方</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>年末年初营业（12/30～1/8）</h3>
+      <ul>
+        <li>12/31～1/3 饭店多半休息或提早关门：12/30 在旭川或帯広的超市先买好零食和水，每晚出发前查好开着的店，便利店兜底</li>
+        <li>旭山動物園：12/30～1/1 休，1/2 起开，10:30～15:30（最后入园 15:00）。ペンギンの散歩往年 12 月中旬起，11:00、14:30</li>
+        <li>GIZA 流氷科学センター（紋別）：12/29～1/3 休，1/4 起 9:00～17:00</li>
+        <li>博物館網走監獄：只有 12/31、1/1 休，9:00～17:00（最后入馆 16:00）；オホーツク流氷館年初开但时间缩短</li>
+        <li>釧路 MOO 1/2 起开；稚内副港市場「港のゆ」往年 1/4 起；和商市場、厚岸コンキリエ、とっかりセンター年初营业没查到，出发前打电话</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>定了以后要做的</h3>
+      <ul>
+        <li>先订住宿：12/31、1/1 两晚房最少，稚内和根室都快满了</li>
+        <li>订机票：12/30 AIRDO 8:15 羽田→新千岁，1/8 JAL 19:30 新千岁→羽田。4 张同价的票要早订</li>
+        <li>订车：确认 4WD + スタッドレス、后备箱放得下 4 个箱子；会开的都登记驾驶员；选ホンダ的话先问拿证不到 1 年能不能租</li>
+        <li>高速费按估算（只核实了道央道 新千歳空港～旭川鷹栖 4,810），出发前在 NEXCO「ドラぷら」查；租车加 ETC 卡更方便</li>
+        <li>天塩、幌延、枝幸一带加油站少，正月还可能休息，名寄、稚内、紋別出发前加满</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>数据来源：Google Flights、Google Hotels、たびらいレンタカー，2026-12-04 查询；营业时间来自各设施网页和观光网站。距离和开车时间是按地图估的大约值，没有逐段核实。</footer>
+</div>
+
+<script>
+/* ===================== 数据 ===================== */
+// 地点：[名称, 经度, 纬度, 标签位置]；路线里以 ~ 开头的只是途经点，不画圆点和名字
+const PLACES = {
+  cts: ['新千岁机场', 141.69, 42.79, 'r'],
+  iwamizawa: ['岩見沢', 141.78, 43.20, 'r'],
+  takikawa: ['滝川', 141.91, 43.56, 'l'],
+  asahikawa: ['旭川', 142.36, 43.77, 'l'],
+  shibetsu2: ['士別', 142.40, 44.18, 'l'],
+  nayoro: ['名寄', 142.46, 44.36, 'r'],
+  otoineppu: ['音威子府', 142.26, 44.72, 'r'],
+  horonobe: ['幌延', 141.85, 45.02, 'r'],
+  teshio: ['天塩', 141.74, 44.88, 'l'],
+  sarobetsu: ['サロベツ原野', 141.68, 45.12, 'r'],
+  wakkanai: ['稚内', 141.68, 45.41, 'l'],
+  soya: ['宗谷岬', 141.94, 45.52, 'r'],
+  hamatonbetsu: ['浜頓別', 142.36, 45.13, 'r'],
+  esashi: ['枝幸', 142.58, 44.94, 'r'],
+  omu: ['雄武', 142.96, 44.58, 'r'],
+  monbetsu: ['紋別', 143.35, 44.36, 'r'],
+  saroma: ['サロマ湖', 143.93, 44.13, 't'],
+  abashiri: ['網走', 144.27, 44.02, 't'],
+  shari: ['斜里', 144.66, 43.91, 'b'],
+  konpoku: ['根北峠', 144.88, 43.78, 'r'],
+  shibetsu: ['標津', 145.13, 43.66, 'r'],
+  nemuro: ['根室', 145.58, 43.33, 'b'],
+  nosappu: ['纳沙布岬', 145.82, 43.385, 'tl'],
+  shunkunitai: ['春国岱', 145.47, 43.29, 'l'],
+  akkeshi: ['厚岸', 144.85, 43.05, 'b'],
+  kushiro: ['釧路', 144.38, 42.98, 'b'],
+  honbetsu: ['本別', 143.61, 43.12, 'b'],
+  obihiro: ['帯広', 143.20, 42.92, 'b'],
+  tokachigawa: ['十勝川温泉', 143.30, 42.97, 'r'],
+  tsurui: ['鶴居', 144.32, 43.23, 'r'],
+  akan: ['阿寒', 144.13, 43.10, 'l'],
+  tokachi: ['十勝清水', 142.88, 43.01, 'b'],
+  shimukappu: ['占冠', 142.40, 43.03, 'b'],
+};
+
+const COST_KEYS = [['flight', '机票'], ['car', '租车'], ['toll', '高速费'], ['stay', '住宿'], ['food', '吃饭'], ['gas', '油费'], ['misc', '门票杂项']];
+
+// 住宿：[地点, 名称, 4 人一晚的价, 是否温泉, 是否估算]（2026-12-04 Google Hotels，4 位大人，按每一晚的日期查）
+const st = (place, name, price, onsen, est) => [place, name, price, onsen, est];
+
+/* ---------- 共用的几天 ---------- */
+const DAY = {
+  nemuroPeninsula: (date, s, o = {}) => ({ date, title: '逛日：根室半岛一整天' + (o.title || ''), km: '约 80 km', route: ['nemuro', 'nosappu', 'nemuro', 'shunkunitai', 'nemuro'],
+    stops: [['6:00', '根室出发，约 30 分钟到纳沙布岬', 'pro'], ['6:50', o.sunrise || '纳沙布岬日出'], ['8:30', '回市区吃早饭'],
+      ['10:00', '春国岱、風蓮湖（道の駅スワン44ねむろ）：看天鹅和海雕', 'new'], ['12:30', o.lunch || '根室市区午饭：エスカロップ或海鲜'],
+      ['14:00', '明治公園、根室半岛北岸的海边小路慢慢开', 'new'], ['15:30', '看日落（约 15:55），或者再去一次纳沙布岬']],
+    notes: o.notes || ['根室半岛车少路平，新手可以多开'], stay: s }),
+  wakkanaiLocal: (date, s, o = {}) => ({ date, title: '逛日：最北端宗谷岬' + (o.title || ''), km: '约 80 km', route: ['wakkanai', 'soya', 'wakkanai'],
+    stops: [['6:15', o.sunrise || '天气好就去宗谷岬看日出（约 7:10）', o.sunrise ? '' : 'opt'], ['9:30', '宗谷岬：日本最北端碑，在附近店里领「最北端到達証明書」'],
+      ['10:30', '宗谷丘陵：白色的路冬天多半被雪盖住，看路况', 'pro'], ['12:30', o.lunch || '稚内市区午饭，副港市場'],
+      ['14:00', '北防波堤ドーム', 'new'], ['15:30', 'ノシャップ岬看日落（约 16:05），晚上泡澡']],
+    notes: o.notes || ['前一天被天气耽误的话，这天补开到稚内'], stay: s }),
+  oronon: '道道 106 号オロロンライン：左边是日本海，天气好能看到海对面的利尻富士，沿途是サロベツ原野',
+};
+
+/* ---------- 顺时针：先最北，后最东 ---------- */
+function cwDays(s) {
+  return [
+    { date: '12/30（三）', title: '开车日：新千岁 → 旭川 → 名寄', km: '约 230 km，高速为主约 3.5 小时', route: ['cts', '~iwamizawa', '~takikawa', 'asahikawa', '~shibetsu2', 'nayoro'],
+      stops: [['8:15', '羽田起飞（AIRDO），9:45 到新千岁'], ['10:30', '到店取车，4 个人里会开的都登记为驾驶员，新手贴好初心者マーク'],
+        ['11:00', '道央道 新千歳空港IC → 旭川鷹栖IC。白天高速路段平直，新手可以先练', 'new'],
+        ['13:00', '旭川午饭吃旭川拉面；年底超市、商店都开着，顺便买好大晦日和元旦的零食和水'],
+        ['14:15', '道央道 旭川鷹栖IC → 士別剣淵IC，再走国道 40 号到名寄', 'new'], ['15:30', '到名寄，天黑（约 16:00）前入住'],
+        ['晚上', '泡温泉，早点休息']],
+      notes: ['旭川只路过吃午饭，住名寄，第二天去稚内少开约 60 km', '12/30 还是平常日子，店都开；明天起连着几天很多店休息'], stay: s[0] },
+    { date: '12/31（四）', title: '开车日：名寄 → 音威子府 → 沿日本海到稚内', km: '约 210 km，约 4 小时', route: ['nayoro', 'otoineppu', 'horonobe', 'teshio', '~sarobetsu', 'wakkanai'],
+      stops: [['7:00', '天晴、零下 15 度以下的话，日出前后看看有没有サンピラー（光柱）', 'opt'], ['8:30', '名寄加满油出发，国道 40 号名寄美深道路、音中道路（2026 年 3 月开通，免费）北上', 'new'],
+        ['9:45', '道の駅 おといねっぷ休息，从这里开始往海边去'], ['10:15', '沿天塩川顺流往下到幌延，再往西到天塩的日本海边', 'pro'],
+        ['11:30', '天塩午饭（大晦日店少，带好吃的）'], ['12:15', DAY.oronon, 'pro'], ['14:30', '到稚内，超市买年夜饭'], ['15:45', 'ノシャップ岬看日落（约 16:00）', 'opt']],
+      notes: ['大晦日：饭店多半提早关门，晚饭在超市或便利店买，在酒店吃年越しそば',
+        'オロロンライン沿途几乎没有房子和加油站，也没有挡风的东西，冬天地吹雪多。起风就改走内陆的国道 40 号（幌延→豊富→稚内）',
+        '15:30 前要到稚内'], stay: s[1] },
+    DAY.wakkanaiLocal('1/1（五）', s[2], { title: '，初日の出', sunrise: '宗谷岬看初日の出（约 7:10），6:15 出发，路上约 40 分钟',
+      lunch: '元旦市区大多休息，午饭先查好开着的店，或者便利店', notes: ['元旦宗谷岬看日出的人多，早点出发占车位', '天气不好看不到日出，就在市区休息，宗谷岬白天再去'] }),
+    { date: '1/2（六）', title: '开车日：稚内 → 紋別，沿鄂霍次克海', km: '约 230 km，约 4 小时', route: ['wakkanai', '~soya', 'hamatonbetsu', 'esashi', 'omu', 'monbetsu'],
+      stops: [['8:30', '稚内加满油出发，国道 238 号经宗谷岬沿海往东南'], ['10:00', '浜頓別：クッチャロ湖看天鹅（冬天看情况）', 'opt'],
+        ['10:45', '枝幸休息、加油（正月加油站可能休息，稚内加满再走）', 'new'], ['12:00', '雄武午饭'], ['13:15', '雄武 → 紋別', 'pro'],
+        ['14:30', '到紋別。GIZA 流氷科学センター 12/29～1/3 休，今天进不去'], ['15:00', '紋別港散步，海边的大螃蟹爪雕塑（カニの爪）', 'opt']],
+      notes: ['这一段长直路容易遇到地吹雪，起风了换老手开', '国道 238 号以前因暴风雪封过路，封了就在稚内多住一晚，后面的逛日改成开车日'], stay: s[3] },
+    { date: '1/3（日）', title: '逛日：紋別 → 網走，流冰馆和监狱', km: '约 110 km', route: ['monbetsu', 'saroma', 'abashiri'],
+      stops: [['9:30', '紋別出发，路过サロマ湖、能取湖', 'new'], ['12:00', '網走午饭'], ['13:00', '天都山 オホーツク流氷館：摸真的流冰（年初营业时间缩短，出发前查）'],
+        ['14:30', '博物館網走監獄（只有 12/31、1/1 休，9:00～17:00，最后入馆 16:00）'], ['晚上', '泡温泉']],
+      notes: ['監獄占地大，至少留 1 小时'], stay: s[4] },
+    { date: '1/4（一）', title: '开车日：網走 → 根室，傍晚到纳沙布岬', km: '约 230 km，约 4.5 小时', route: ['abashiri', 'shari', 'konpoku', 'shibetsu', 'nemuro', 'nosappu', 'nemuro'],
+      stops: [['8:00', '網走出发，沿海到斜里', 'new'], ['9:30', '国道 244 号翻根北峠', 'pro'], ['11:00', '標津午饭'],
+        ['12:00', '標津 → 根室，平直路', 'new'], ['14:30', '纳沙布岬：日本最东端，看北方领土和日落（约 15:55）'], ['16:30', '回根室市区']],
+      notes: ['知床峠（国道 334 号）冬天封路，只能翻根北峠', '根北峠封路时改走斜里 → 国道 391 号 → 弟子屈 → 中標津，多约 1 小时'], stay: s[5] },
+    DAY.nemuroPeninsula('1/5（二）', s[6], { sunrise: '纳沙布岬日出（第一次机会）', notes: ['根室住两晚：今天阴天看不到日出，明天早上还有一次', '根室半岛车少路平，新手可以多开'] }),
+    { date: '1/6（三）', title: '逛日：第二次日出，慢慢开到釧路', km: '约 150 km', route: ['nemuro', 'nosappu', 'nemuro', 'akkeshi', 'kushiro'],
+      stops: [['6:15', '再去纳沙布岬', 'pro'], ['6:50', '日出（第二次机会）'], ['8:30', '回市区吃早饭、退房'], ['10:00', '国道 44 号往釧路，平直路', 'new'],
+        ['11:30', '厚岸午饭吃牡蛎（道の駅コンキリエ，营业出发前确认）'], ['14:00', '到釧路：和商市場吃勝手丼'], ['15:30', '幣舞橋看日落'], ['晚上', '炉端焼き']],
+      notes: ['和商市場年初营业日没查到，出发前打电话；MOO 1/2 起开'], stay: s[7] },
+    { date: '1/7（四）', title: '逛日：看丹顶鹤，开到十勝川温泉', km: '约 190 km，约 3.5 小时', route: ['kushiro', 'tsurui', 'akan', '~honbetsu', 'tokachigawa'],
+      stops: [['8:30', '釧路出发，北上鶴居村，平直路', 'new'], ['9:15', '鶴見台：丹顶鹤冬天来吃饭，早上和下午 2 点左右最多'],
+        ['10:30', '阿寒国際ツルセンター（グルス）：投食场看鹤', 'opt'], ['12:00', '阿寒午饭'],
+        ['13:00', '道東道 阿寒IC → 本別 → 音更帯広IC（阿寒～本別一段免费）', 'new'], ['15:00', '到十勝川温泉，泡モール温泉（植物性的褐色温泉）']],
+      notes: ['把原来最后一天 300 km 拆成两天，最后一天只开约 180 km', '想省钱就住帯広市区（L2）'], stay: s[8] },
+    { date: '1/8（五）', title: '开车日：十勝 → 新千岁，飞回东京', km: '约 180 km，高速约 2.5 小时', route: ['tokachigawa', '~tokachi', '~shimukappu', 'cts'],
+      stops: [['9:30', '帯広市区：六花亭本店、早一点吃豚丼', 'opt'], ['11:30', '道東道 音更帯広IC → 千歳恵庭JCT。占冠～トマム一带是山区', 'pro'],
+        ['14:00', '千歳加满油；时间多就去支笏湖看看', 'opt'], ['16:30', '还车（起飞前 2 小时以上到店，有送迎）'],
+        ['19:30', '新千岁起飞（JAL），21:15 到羽田']],
+      notes: ['道東道冬天偶尔因暴风雪封路，早点出发；封了走国道 274 号要多 1～2 小时', '新千岁冬天常因下雪延误，起飞前查航班状态'] },
+  ];
+}
+
+/* ---------- 反方向：先最东，后最北 ---------- */
+function ccwDays(s) {
+  return [
+    { date: '12/30（三）', title: '开车日：新千岁 → 帯広', km: '约 200 km，高速约 2.5 小时', route: ['cts', '~shimukappu', '~tokachi', 'obihiro'],
+      stops: [['8:15', '羽田起飞（AIRDO），9:45 到新千岁'], ['10:30', '到店取车，4 个人里会开的都登记为驾驶员，新手贴好初心者マーク'],
+        ['11:00', '道東道 千歳恵庭JCT → 音更帯広IC。占冠～トマム一带是山区', 'pro'], ['13:30', '帯広午饭吃豚丼'],
+        ['15:00', '帯広市区散步、超市买好年末年初的吃的；晚上泡十勝的モール温泉']],
+      notes: ['第一天先让老手开山区，新手开帯広市区'], stay: s[0] },
+    { date: '12/31（四）', title: '开车日：帯広 → 釧路 → 根室，傍晚到纳沙布岬', km: '约 240 km，约 4 小时', route: ['obihiro', '~honbetsu', 'kushiro', 'akkeshi', 'nemuro', 'nosappu', 'nemuro'],
+      stops: [['8:00', '道東道 音更帯広IC → 釧路西IC', 'new'], ['10:00', '釧路和商市場：年底最热闹的时候，买海鲜当年夜饭'], ['11:30', '厚岸午饭（大晦日营业要查）'],
+        ['12:30', '国道 44 号往根室，平直路', 'new'], ['14:45', '纳沙布岬：看北方领土和今年最后的日落（约 15:52）'], ['16:30', '回根室市区']],
+      notes: ['大晦日加元旦根室的饭店多半休息，晚饭和明天的吃的在釧路或超市买好'], stay: s[1] },
+    DAY.nemuroPeninsula('1/1（五）', s[2], { title: '，初日の出', sunrise: '纳沙布岬看初日の出（日本平地最早的日出之一，约 6:50）',
+      lunch: '元旦店多半休息，午饭吃前一天买的或便利店', notes: ['元旦纳沙布岬看日出的人多，早点出发占车位', '根室住两晚：今天阴天看不到日出，明天早上还有一次'] }),
+    { date: '1/2（六）', title: '开车日：第二次日出 → 根北峠 → 網走', km: '约 230 km，约 4.5 小时', route: ['nemuro', 'nosappu', 'nemuro', 'shibetsu', 'konpoku', 'shari', 'abashiri'],
+      stops: [['6:15', '再去纳沙布岬', 'pro'], ['6:50', '日出（第二次机会）'], ['8:30', '早饭后出发，根室 → 標津，平直路', 'new'],
+        ['10:30', '国道 244 号翻根北峠', 'pro'], ['12:00', '斜里午饭（正月营业要查）'], ['13:30', 'JR 北浜站看海，沿海到網走', 'new'], ['15:00', '到網走，オホーツク流氷館（年初营业时间缩短，出发前查）']],
+      notes: ['根北峠封路时改走中標津 → 弟子屈 → 国道 391 号 → 斜里，多约 1 小时'], stay: s[3] },
+    { date: '1/3（日）', title: '逛日：網走監獄 → 紋別', km: '约 110 km', route: ['abashiri', 'saroma', 'monbetsu'],
+      stops: [['9:00', '博物館網走監獄（只有 12/31、1/1 休，9:00～17:00）'], ['11:30', '網走午饭'], ['12:45', '往紋別，路过能取湖、サロマ湖', 'new'],
+        ['14:45', '到紋別。GIZA 流氷科学センター 1/3 还在休，明早 9:00 才开'], ['15:00', '紋別港散步，海边的大螃蟹爪雕塑', 'opt']],
+      stay: s[4] },
+    { date: '1/4（一）', title: '开车日：紋別 → 宗谷岬 → 稚内，沿鄂霍次克海', km: '约 260 km，约 4.5 小时', route: ['monbetsu', 'omu', 'esashi', 'hamatonbetsu', 'soya', 'wakkanai'],
+      stops: [['9:00', 'GIZA 流氷科学センター开门就进去，体验零下 20 度，看 40 分钟就走', 'opt'], ['10:00', '紋別加满油出发，国道 238 号北上', 'pro'],
+        ['11:00', '雄武休息'], ['12:00', '枝幸午饭、加油', 'new'], ['14:30', '宗谷岬：日本最北端碑，日落约 16:00'], ['15:30', '到稚内']],
+      notes: ['这一段长直路容易遇到地吹雪，起风了换老手开', '去 GIZA 的话到稚内会接近天黑；路况不好就跳过，9:00 直接出发', '国道 238 号封路的话就在紋別或枝幸多住一晚'], stay: s[5] },
+    DAY.wakkanaiLocal('1/5（二）', s[6], { lunch: '稚内市区午饭，副港市場（「港のゆ」往年 1/4 起开）' }),
+    { date: '1/6（三）', title: '开车日：稚内 → 沿日本海 → 音威子府 → 名寄', km: '约 210 km，约 4 小时', route: ['wakkanai', '~sarobetsu', 'teshio', 'horonobe', 'otoineppu', 'nayoro'],
+      stops: [['8:30', '稚内出发，' + DAY.oronon, 'pro'], ['10:30', '天塩 → 幌延，沿天塩川往上游到音威子府', 'new'],
+        ['12:00', '道の駅 おといねっぷ午饭（音威子府そば）'], ['13:00', '国道 40 号音中道路、名寄美深道路（免费）南下', 'new'],
+        ['14:30', '到名寄'], ['晚上', '早点睡，明早看サンピラー']],
+      notes: ['オロロンライン冬天地吹雪多，起风就改走内陆的国道 40 号（豊富→幌延）', '旭川只能住 1 晚，所以这晚住名寄，把原来最长的一天拆开'], stay: s[7] },
+    { date: '1/7（四）', title: '逛日：名寄サンピラー → 旭山動物園', km: '约 90 km，约 1.5 小时', route: ['nayoro', '~shibetsu2', 'asahikawa'],
+      stops: [['7:00', '天晴、零下 15 度以下的话，日出前后看看有没有サンピラー（光柱）', 'opt'], ['8:45', '名寄 → 士別剣淵IC → 旭川北IC', 'new'],
+        ['10:30', '旭山動物園开园（冬季 10:30～15:30，1/2 起开）'], ['11:00', 'ペンギンの散歩（往年 12 月中旬起，11:00、14:30，雪少会取消）'],
+        ['15:30', '进旭川市区，晚上旭川拉面']],
+      notes: ['平日去动物园人少一点'], stay: s[8] },
+    { date: '1/8（五）', title: '开车日：旭川 → 新千岁，飞回东京', km: '约 160 km，高速约 2 小时', route: ['asahikawa', '~takikawa', '~iwamizawa', 'cts'],
+      stops: [['10:00', '旭川市区：男山酒造资料馆、买特产', 'opt'], ['12:00', '午饭后出发，道央道 旭川鷹栖IC → 新千歳空港IC（约 4,810）', 'new'],
+        ['14:30', '千歳加满油；时间多就去支笏湖看看', 'opt'], ['16:30', '还车（起飞前 2 小时以上到店，有送迎）'],
+        ['19:30', '新千岁起飞（JAL），21:15 到羽田']],
+      notes: ['下雪时高速会限速，留足时间', '新千岁冬天常因下雪延误，起飞前查航班状态'] },
+  ];
+}
+
+const FLY = ['去 12/30 羽田 8:15→新千岁 9:45（AIRDO）21,185', '回 1/8 新千岁 19:30→羽田 21:15（JAL）16,070'];
+const TIMES = 'タイムズ 新千歳空港店借还，プリウス指定（5 人座，4WD + 雪胎）10 天 117,500 + 安心补偿约 11,000';
+const HONDA = 'ホンダレンタカー 千歳空港店借还，シャトル指定（5 人座旅行车，4WD + 雪胎，ホンダセンシング）10 天 91,800，含免责补偿';
+const HONDA_NOTE = 'ホンダ的价不含 NOC 补偿（出事后的停运赔偿），全包的方案 99,800；拿证不到 1 年能不能租，订之前先问店里。';
+// 每人：机票 21,185 + 16,070；车、高速（每车约 13,800）、油（每车约 20,000）4 人分；吃饭每人每天约 4,000，门票杂项每天约 1,000
+const PAX = 4;
+const BASE_T = { flight: 37255, car: (117500 + 11000) / PAX, toll: 13800 / PAX, food: 40000, gas: 20000 / PAX, misc: 10000 };
+const BASE_H = { ...BASE_T, car: 91800 / PAX };
+
+const PLANS = [
+  {
+    id: 'L1', name: '顺时针 · 标准', star: true, dates: '12/30（三）～1/8（五）', len: '10 天 9 晚',
+    pitch: '先北后东。第一天直接开到名寄 → 走日本海岸到稚内跨年、元旦宗谷岬看初日の出 → 紋別 → 網走 → 根室 2 晚 → 釧路 → 十勝川温泉。',
+    fly: FLY, car: TIMES, cost: { ...BASE_T },
+    days: cwDays([
+      st('nayoro', 'ホテルマイステイズ名寄', 17044), st('wakkanai', 'THE STAY WAKKANAI', 26800), st('wakkanai', 'ドーミーイン稚内（大浴场）', 22124),
+      st('monbetsu', '紋別プリンスホテル', 21522), st('abashiri', 'ホテルルートイン網走駅前（大浴场）', 19800),
+      st('nemuro', 'ホテルニューねむろ', 17800), st('nemuro', 'ホテルニューねむろ（连住）', 17800), st('kushiro', 'ホテルエリアワン釧路', 14442),
+      st('tokachigawa', 'ホテルテトラリゾート十勝川', 19745, true),
+    ]),
+  },
+  {
+    id: 'L2', name: '顺时针 · 最省', badge: '最省', dates: '12/30（三）～1/8（五）', len: '10 天 9 晚',
+    pitch: '路线同 L1，每晚都住最便宜的，最后一晚住帯広市区，车换ホンダ シャトル。',
+    fly: FLY, car: HONDA, cost: { ...BASE_H }, notesPlan: HONDA_NOTE,
+    days: cwDays([
+      st('nayoro', '森のなかヨックル', 14300), st('wakkanai', 'THE STAY WAKKANAI（大晦日只剩几家）', 26800), st('wakkanai', 'casa hotel wakkanai', 15252),
+      st('monbetsu', '紋別プリンスホテル', 21522), st('abashiri', 'ビジネスホテル幸楽', 14266),
+      st('nemuro', 'ホテルニューねむろ', 17800), st('nemuro', 'ホテルニューねむろ（连住）', 17800), st('kushiro', 'ホテルアクシアイン釧路', 13770),
+      st('obihiro', 'ホテルパコ帯広中央（12/30 的价）', 11520, false, true),
+    ]),
+  },
+  {
+    id: 'L3', name: '顺时针 · 温泉', badge: '温泉', dates: '12/30（三）～1/8（五）', len: '10 天 9 晚',
+    pitch: '路线同 L1，住得好一点：名寄住美し乃湯温泉，網走住能取湖边的温泉旅馆，根室住有大浴场的海陽亭，釧路住天然温泉的ドーミーイン，十勝川住ホテル大平原。',
+    fly: FLY, car: TIMES, cost: { ...BASE_T },
+    notesPlan: 'かがり屋、大平原的价可能含早晚餐（订的时候看方案）。釧路ドーミーイン这次没查到 4 人价，按 2 人价 ×2 估。12/31 稚内的ドーミーイン 4 人要 55,444，所以这晚也住 THE STAY。',
+    days: cwDays([
+      st('nayoro', '美し乃湯温泉', 38610, true), st('wakkanai', 'THE STAY WAKKANAI', 26800), st('wakkanai', 'ドーミーイン稚内（大浴场）', 22124),
+      st('monbetsu', '紋別プリンスホテル', 21522), st('abashiri', 'さんご草の郷 能取の荘 かがり屋', 26740, true),
+      st('nemuro', 'ホテル ねむろ 海陽亭（大浴场）', 19800), st('nemuro', 'ホテル ねむろ 海陽亭（连住）', 19800), st('kushiro', 'ドーミーインPREMIUM釧路（夜宵拉面）', 25016, true, true),
+      st('tokachigawa', '十勝川温泉 ホテル大平原', 26180, true),
+    ]),
+  },
+  {
+    id: 'L4', name: '反方向 · 标准', badge: '先去最东', dates: '12/30（三）～1/8（五）', len: '10 天 9 晚',
+    pitch: '先东后北。帯広 → 根室 2 晚跨年、元旦纳沙布岬看初日の出 → 網走 → 紋別 → 稚内 2 晚 → 走日本海岸到名寄 → 旭川（旭山動物園）。',
+    fly: FLY, car: TIMES, cost: { ...BASE_T },
+    notesPlan: '好处：最后一天只开 160 km，还能去旭山動物園；纳沙布岬是日本最早看到初日の出的地方之一。缺点：根室 12/31、1/1 网上只剩ホテルニューねむろ一家，4 人一晚 32,100，比平时贵近一倍，民宿要打电话问；GIZA 要 1/4 早上才能去。',
+    days: ccwDays([
+      st('obihiro', 'コンフォートホテル帯広（1/2 的价）', 14410, false, true), st('nemuro', 'ホテルニューねむろ（网上只剩这家）', 32100), st('nemuro', 'ホテルニューねむろ（连住）', 32100),
+      st('abashiri', 'ホテルルートイン網走駅前（大浴场）', 20900), st('monbetsu', 'ホテルオホーツクパレス紋別', 18414),
+      st('wakkanai', 'ドーミーイン稚内（大浴场）', 19852), st('wakkanai', 'ドーミーイン稚内（连住）', 19852), st('nayoro', 'ホテルマイステイズ名寄', 21791),
+      st('asahikawa', 'A-GATE HOTEL 旭川', 18368),
+    ]),
+  },
+  {
+    id: 'L5', name: '反方向 · 最省', badge: '省', dates: '12/30（三）～1/8（五）', len: '10 天 9 晚',
+    pitch: '路线同 L4，每晚住最便宜的，车换ホンダ シャトル。',
+    fly: FLY, car: HONDA, cost: { ...BASE_H }, notesPlan: HONDA_NOTE + ' 根室 12/31、1/1 没有更便宜的选择。',
+    days: ccwDays([
+      st('obihiro', 'ホテルパコ帯広中央', 11520), st('nemuro', 'ホテルニューねむろ（网上只剩这家）', 32100), st('nemuro', 'ホテルニューねむろ（连住）', 32100),
+      st('abashiri', 'ビジネスホテル幸楽', 14266), st('monbetsu', 'ホテルオホーツクパレス紋別', 18414),
+      st('wakkanai', 'ゲストハウス モシリパ（可能是多人间）', 14748), st('wakkanai', 'ゲストハウス モシリパ（连住）', 14748), st('nayoro', '森のなかヨックル', 14300),
+      st('asahikawa', '旭川トーヨーホテル', 14790),
+    ]),
+  },
+];
+// 住宿费 = 每晚 4 人实价加起来 ÷ 4
+PLANS.forEach(p => { p.cost.stay = p.days.reduce((a, d) => a + (d.stay ? d.stay[2] : 0), 0) / PAX; });
+
+
+/* ---------- 地图范围 ---------- */
+const LON0 = 141.15, LAT1 = 45.65, SX = 129.7, SY = 190;   // 东经 141.15～146.1，北纬 42.5～45.65
+const COAST = [[141.94, 45.52], [142.05, 45.42], [142.15, 45.30], [142.30, 45.18], [142.42, 45.05], [142.58, 44.93], [142.75, 44.75],
+  [142.93, 44.58], [143.12, 44.47], [143.35, 44.35], [143.62, 44.22], [143.90, 44.15], [144.10, 44.08], [144.20, 44.12], [144.28, 44.03],
+  [144.45, 43.95], [144.66, 43.92], [144.85, 43.98], [144.99, 44.07], [145.15, 44.20], [145.32, 44.35], [145.34, 44.30], [145.25, 44.15],
+  [145.19, 44.02], [145.12, 43.85], [145.13, 43.66], [145.18, 43.50], [145.30, 43.36], [145.58, 43.345], [145.82, 43.39], [145.75, 43.34],
+  [145.52, 43.22], [145.25, 43.12], [145.05, 43.065], [144.85, 43.0], [144.50, 42.965], [144.38, 42.965], [144.10, 42.915],
+  [143.65, 42.68], [143.32, 42.28], [143.25, 41.92], [142.77, 42.16], [141.6, 42.63], [140.97, 42.32], [140.4, 42.6], [140.2, 42.8],
+  [140.4, 43.3], [141.0, 43.2], [141.3, 43.25], [141.52, 43.85], [141.63, 43.94], [141.70, 44.36], [141.78, 44.72], [141.75, 44.88],
+  [141.65, 45.05], [141.62, 45.30], [141.64, 45.45], [141.69, 45.41], [141.78, 45.38], [141.87, 45.45], [141.94, 45.52]];
+const SPIT = [[145.17, 43.58], [145.25, 43.605], [145.32, 43.595], [145.36, 43.56], [145.345, 43.525]];
+
+/* SPOTS-BEGIN */
+const SPOTS = [{"name":"砂川ハイウェイオアシス","lat":43.5237,"lon":141.92999,"kind":"go","what":"道央道砂川SA 旁的大服务区，空知的点心和特产","when":"顺时针 12/30、反方向 1/8，道央道上，不绕","note":"1/1 整馆休（12/31 开到 15:00），只能用厕所；1/2 起冬季 9:00～17:00","mq":"砂川ハイウェイオアシス","iq":"砂川ハイウェイオアシス","file":"Sunagawa Service Area Kudari Highway Oasis 20190628.jpg","credit":"耕太郎 on Wikitravel，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Sunagawa_Service_Area_Kudari_Highway_Oasis_20190628.jpg/960px-Sunagawa_Service_Area_Kudari_Highway_Oasis_20190628.jpg"},
+  {"name":"道の駅 ライスランドふかがわ","lat":43.69971,"lon":142.07052,"kind":"go","what":"米和荞麦之乡深川的道の駅，米制品和热食","when":"顺时针 12/30、反方向 1/8，深川IC 下来约 5～10 分钟","note":"「年末年始」休（具体日期没查到，非官方说 12/31～1/2）；冬季 9:00～17:00","mq":"道の駅 ライスランドふかがわ","iq":"ライスランドふかがわ","file":"Michinoeki Rice Land Fukagawa.jpg","credit":"Him56，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Michinoeki_Rice_Land_Fukagawa.jpg/960px-Michinoeki_Rice_Land_Fukagawa.jpg"},
+  {"name":"旭橋（旭川）","lat":43.77846,"lon":142.36017,"kind":"go","what":"旭川的象征、钢拱桥，晴天背后是白色的大雪山","when":"顺时针 12/30 午饭顺路、反方向 1/7 傍晚，旭川市区","note":"露天随时能看；要下旭川鷹栖IC 进市区，来回约 40～60 分钟（估），可和神社串起来","mq":"旭橋 旭川","iq":"旭橋 冬","file":"Asahibashi Bridge and Mt. Daisetsuzan Range.jpg","credit":"Masal64，Wikimedia Commons，CC0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Asahibashi_Bridge_and_Mt._Daisetsuzan_Range.jpg/960px-Asahibashi_Bridge_and_Mt._Daisetsuzan_Range.jpg"},
+  {"name":"上川神社（旭川，初詣）","lat":43.75233,"lon":142.3647,"kind":"go","what":"旭川的总镇守，元旦在雪里新年参拜","when":"反方向 1/7～1/8（松の内，还算初詣）；顺时针 12/30 只是路过，旭川市区","note":"参拜随时可以；授与所时间和元旦停车没查到，元旦人多。另有「頓宮」在常盤公園，别走错","mq":"上川神社 旭川","iq":"上川神社 初詣","file":"KamikawaJinja.jpg","credit":"Wikimedia Commons，Public domain（作者信息不全）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/KamikawaJinja.jpg/960px-KamikawaJinja.jpg"},
+  {"name":"北海道護国神社（旭川，初詣）","lat":43.78759,"lon":142.36601,"kind":"go","what":"旭川另一座大神社，元旦有新年参拜的摊位和缘起物","when":"反方向 1/7～1/8、顺时针 12/30，旭川市区，离旭橋很近","note":"参拜随时可以；授与所时间没查到","mq":"北海道護国神社","iq":"北海道護国神社 初詣","file":"Torii, Hokkaido Gokoku Shrine, Asahikawa - Jun 18, 2012.jpg","credit":"くーさん，Wikimedia Commons，CC BY 2.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Torii,_Hokkaido_Gokoku_Shrine,_Asahikawa_-_Jun_18,_2012.jpg/960px-Torii,_Hokkaido_Gokoku_Shrine,_Asahikawa_-_Jun_18,_2012.jpg"},
+  {"name":"道の駅 絵本の里けんぶち","lat":44.09371,"lon":142.39145,"kind":"go","what":"绘本之町剣淵的道の駅，旁边的绘本馆藏书很多","when":"反方向 1/7；顺时针 12/30（年末从哪天开始休没查到），国道 40 号边上","note":"冬季 9:00～16:00，年末年始休（日期没查到）；绘本の館 周三休","mq":"道の駅 絵本の里けんぶち","iq":"絵本の里けんぶち","file":"Michinoeki Ehon no Sato Kenbuchi Appearance.jpg","credit":"Mister0124，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Michinoeki_Ehon_no_Sato_Kenbuchi_Appearance.jpg/960px-Michinoeki_Ehon_no_Sato_Kenbuchi_Appearance.jpg"},
+  {"name":"道の駅 もち米の里☆なよろ","lat":44.2874,"lon":142.4138,"kind":"go","what":"名寄是日本糯米产量第一，道の駅的大福很有名","when":"顺时针 12/31 早上出发前、反方向 1/6 傍晚或 1/7 早上，名寄南边风连","note":"1/1 休；冬季 9:00～17:00。地图位置是从官方地图读的，可能有偏差","mq":"道の駅 もち米の里☆なよろ","iq":"もち米の里 なよろ 大福","file":"","credit":"","img":""},
+  {"name":"なよろ温泉サンピラー","lat":44.40176,"lon":142.5151,"kind":"go","what":"ピヤシリ山脚的当日温泉，1/1 到名寄后泡一泡","when":"顺时针 12/30 晚上、反方向 1/6 晚上，名寄市区往东北约 10 km（估）","note":"10:00～22:00，500 円；年末年始特别营业没查到，01654-2-2131；餐厅休业中","mq":"なよろ温泉サンピラー","iq":"なよろ温泉サンピラー","file":"Nayoro-sunpillar-YH.jpg","credit":"As6022014，Wikimedia Commons，Public domain","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Nayoro-sunpillar-YH.jpg/960px-Nayoro-sunpillar-YH.jpg"},
+  {"name":"男山酒造り資料館（旭川）","lat":43.79611,"lon":142.40944,"kind":"go","what":"冬天正是酿酒季，隔着窗看酿造现场，可以试饮","when":"反方向 1/8 上午（已排进行程）；顺时针 12/30 路过旭川，年末可能已休，市区内","note":"9:00～17:00，年末年始休（哪几天没写，1/1 大概率休）；开车的人不能喝","mq":"男山酒造り資料館","iq":"男山酒造り資料館","file":"","credit":"","img":""},
+  {"name":"美深チョウザメ館","lat":44.55722,"lon":142.32458,"kind":"go","what":"国道边的小鲟鱼馆，室内、免费，冬天歇脚刚好","when":"反方向 1/6；顺时针 12/31 年末多半休，国道 40 号美深，几乎不绕","note":"9:00～17:00，周一休；年末年始没查到","mq":"美深チョウザメ館","iq":"美深チョウザメ館","file":"","credit":"","img":""},
+  {"name":"豊富温泉","lat":45.0736,"lon":141.8397,"kind":"go","what":"带石油味、浮着油膜的罕见温泉，冬天泡完全身暖","when":"顺时针 12/31、反方向 1/6：走オロロンライン时从幌延往东绕约 15～30 km（估）；改走国道 40 号时正好路过","note":"只有元旦休（旧资料）；ふれあいセンター 当日泡汤约 510 円，0162-82-1777","mq":"豊富温泉 ふれあいセンター","iq":"豊富温泉","file":"Toyotomi-fureai-center 20171026.jpg","credit":"ふれあいセンター，切干大根，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Toyotomi-fureai-center_20171026.jpg/960px-Toyotomi-fureai-center_20171026.jpg"},
+  {"name":"オトンルイ風力発電所（幌延）","lat":44.97602,"lon":141.69811,"kind":"go","what":"オロロンライン边 3 km 排着 28 台风车，雪原加日本海，很有画面感","when":"顺时针 12/31、反方向 1/6，道道 106 上，不绕","note":"露天随时可看；有说法设备老化只运转到 2027 年 3 月（非官方），可能是最后一个冬天","mq":"オトンルイ風力発電所","iq":"オトンルイ風力発電所 冬","file":"Otonrui Wind Farm and Hokkaido Prefectural Road Route 106.jpg","credit":"Yasu，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Otonrui_Wind_Farm_and_Hokkaido_Prefectural_Road_Route_106.jpg/960px-Otonrui_Wind_Farm_and_Hokkaido_Prefectural_Road_Route_106.jpg"},
+  {"name":"サロベツ湿原センター（豊富）","lat":45.11087,"lon":141.70392,"kind":"go","what":"免费的湿原展示馆，窗外是雪原，天晴能看利尻富士","when":"反方向 1/6；顺时针 12/31 正赶上休馆。离道道 106 约 10 km（估）","note":"冬季 10:00～16:00，周一休，12/29～1/3 休（观光网站，官方没写冬季时间）；0162-82-3232","mq":"サロベツ湿原センター","iq":"サロベツ湿原 冬","file":"Sarobetsu-Wetland-Center.jpg","credit":"MaedaAkihiko，Wikimedia Commons，CC0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Sarobetsu-Wetland-Center.jpg/960px-Sarobetsu-Wetland-Center.jpg"},
+  {"name":"抜海港のアザラシ","lat":45.30984,"lon":141.61535,"kind":"go","what":"冬天海豹上岸休息，1 月最多，报道说有时超过 300 头","when":"顺时针 12/31、反方向 1/6，オロロンライン边上，几乎不绕","note":"旧资料说观察小屋 12/30～1/4 休，现在还开不开没查到；从港边远看也行；港口工程后头数变少","mq":"抜海漁港 稚内","iq":"抜海港 アザラシ","file":"","credit":"","img":""},
+  {"name":"日の出岬（雄武）","lat":44.53217,"lon":143.06247,"kind":"go","what":"海边展望台，鄂霍次克海的日出；1 月下旬以后能看到流冰","when":"顺时针 1/2、反方向 1/4，国道 238 号雄武，绕 3～5 km（估）","note":"展望台全年开，停车场免费；1 月初还没有流冰","mq":"日の出岬 雄武町","iq":"日の出岬 雄武","file":"日の出岬.jpg","credit":"hj695gz，Wikimedia Commons，CC BY 3.0（夏天）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/%E6%97%A5%E3%81%AE%E5%87%BA%E5%B2%AC.jpg/960px-%E6%97%A5%E3%81%AE%E5%87%BA%E5%B2%AC.jpg"},
+  {"name":"氷海展望塔オホーツクタワー（紋別）","lat":44.33685,"lon":143.38077,"kind":"go","what":"伸进海里的展望塔，从海底窗口看鄂霍次克海","when":"反方向 1/4 早上和 GIZA 一起；顺时针 1/2～1/3 多半在休，紋別港边","note":"多数说法 12/29～1/3 休、10:00～17:00，也有说法全年开，打电话；1 月初流冰还没来","mq":"氷海展望塔オホーツクタワー","iq":"オホーツクタワー 紋別 冬","file":"Monbetsu Okhotsk tower.jpg","credit":"Totti，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Monbetsu_Okhotsk_tower.jpg/960px-Monbetsu_Okhotsk_tower.jpg"},
+  {"name":"能取岬（網走）","lat":44.11317,"lon":144.24341,"kind":"go","what":"悬崖上的八角灯塔，冬天四周是雪原和鄂霍次克海","when":"顺时针 1/3、反方向 1/2 或 1/3，網走市区往北约 15 km（估）","note":"1 月初还没有流冰；停车场免费约 40 台；冬天道路除不除雪没查到","mq":"能取岬灯台","iq":"能取岬 冬","file":"Notoro misaki light house.jpg","credit":"切干大根，Wikimedia Commons，CC BY-SA 4.0（夏天）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Notoro_misaki_light_house.jpg/960px-Notoro_misaki_light_house.jpg"},
+  {"name":"天都山展望台（網走）","lat":44.00106,"lon":144.23989,"kind":"go","what":"俯瞰網走湖、鄂霍次克海和知床连山，就在流氷館楼顶","when":"顺时针 1/3、反方向 1/2，和オホーツク流氷館一起去，不绕","note":"流氷館冬季 9:00～16:30，12/29～1/5 只开 10:00～15:00","mq":"天都山展望台","iq":"天都山 冬","file":"","credit":"","img":""},
+  {"name":"濤沸湖の白鳥","lat":43.95249,"lon":144.35866,"kind":"go","what":"10 月中旬到 4 月中旬有天鹅和各种水鸟，湖边就能看","when":"顺时针 1/4、反方向 1/2，網走～斜里的国道 244 号边上，几乎不绕","note":"湿地センター 1/1～1/3 肯定休（休到 1/3 还是 1/5 说法不一），周一休；湖边观察不受影响","mq":"濤沸湖水鳥・湿地センター","iq":"濤沸湖 白鳥 冬","file":"Tofutsu-ko Waterwole and Wetland Center, Abashiri, Hokkaido, Japan, 白鳥公園, 網走, 北海道, 日本, 濤沸湖水鳥, 湿地センター, あばしりし, ほっかいどう, にっぽん, にほん (16513842407).jpg","credit":"2015 年 2 月，bryan...，Wikimedia Commons，CC BY-SA 2.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Tofutsu-ko_Waterwole_and_Wetland_Center,_Abashiri,_Hokkaido,_Japan,_%E7%99%BD%E9%B3%A5%E5%85%AC%E5%9C%92,_%E7%B6%B2%E8%B5%B0,_%E5%8C%97%E6%B5%B7%E9%81%93,_%E6%97%A5%E6%9C%AC,_%E6%BF%A4%E6%B2%B8%E6%B9%96%E6%B0%B4%E9%B3%A5,_%E6%B9%BF%E5%9C%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC,_%E3%81%82%E3%81%B0%E3%81%97%E3%82%8A%E3%81%97,_%E3%81%BB%E3%81%A3%E3%81%8B%E3%81%84%E3%81%A9%E3%81%86,_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93,_%E3%81%AB%E3%81%BB%E3%82%93_(16513842407).jpg/960px-Tofutsu-ko_Waterwole_and_Wetland_Center,_Abashiri,_Hokkaido,_Japan,_%E7%99%BD%E9%B3%A5%E5%85%AC%E5%9C%92,_%E7%B6%B2%E8%B5%B0,_%E5%8C%97%E6%B5%B7%E9%81%93,_%E6%97%A5%E6%9C%AC,_%E6%BF%A4%E6%B2%B8%E6%B9%96%E6%B0%B4%E9%B3%A5,_%E6%B9%BF%E5%9C%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC,_%E3%81%82%E3%81%B0%E3%81%97%E3%82%8A%E3%81%97,_%E3%81%BB%E3%81%A3%E3%81%8B%E3%81%84%E3%81%A9%E3%81%86,_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93,_%E3%81%AB%E3%81%BB%E3%82%93_(16513842407).jpg"},
+  {"name":"北浜駅（網走）","lat":43.9564,"lon":144.35504,"kind":"go","what":"「离鄂霍次克海最近的车站」，木站舍里贴满旅客的车票名片，月台前就是海","when":"顺时针 1/4、反方向 1/2，国道 244 号上，不绕","note":"站随时能进；展望台 2026 年 5 月已拆；站内咖啡冬季 9:00～16:00，年初开不开没查到；1 月初流冰多半还没来","mq":"北浜駅 網走","iq":"北浜駅 冬","file":"Kitahama Station, Kitahama-eki, Abashiri, Hokkaido, Japan, 北濱車站, 網走, 北海道, 日本, 北浜駅, きたはまえき, あばしりし, ほっかいどう, にっぽん, にほん (16535003299).jpg","credit":"bryan...，Wikimedia Commons，CC BY-SA 2.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Kitahama_Station,_Kitahama-eki,_Abashiri,_Hokkaido,_Japan,_%E5%8C%97%E6%BF%B1%E8%BB%8A%E7%AB%99,_%E7%B6%B2%E8%B5%B0,_%E5%8C%97%E6%B5%B7%E9%81%93,_%E6%97%A5%E6%9C%AC,_%E5%8C%97%E6%B5%9C%E9%A7%85,_%E3%81%8D%E3%81%9F%E3%81%AF%E3%81%BE%E3%81%88%E3%81%8D,_%E3%81%82%E3%81%B0%E3%81%97%E3%82%8A%E3%81%97,_%E3%81%BB%E3%81%A3%E3%81%8B%E3%81%84%E3%81%A9%E3%81%86,_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93,_%E3%81%AB%E3%81%BB%E3%82%93_(16535003299).jpg/960px-Kitahama_Station,_Kitahama-eki,_Abashiri,_Hokkaido,_Japan,_%E5%8C%97%E6%BF%B1%E8%BB%8A%E7%AB%99,_%E7%B6%B2%E8%B5%B0,_%E5%8C%97%E6%B5%B7%E9%81%93,_%E6%97%A5%E6%9C%AC,_%E5%8C%97%E6%B5%9C%E9%A7%85,_%E3%81%8D%E3%81%9F%E3%81%AF%E3%81%BE%E3%81%88%E3%81%8D,_%E3%81%82%E3%81%B0%E3%81%97%E3%82%8A%E3%81%97,_%E3%81%BB%E3%81%A3%E3%81%8B%E3%81%84%E3%81%A9%E3%81%86,_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93,_%E3%81%AB%E3%81%BB%E3%82%93_(16535003299).jpg"},
+  {"name":"オシンコシンの滝（斜里）","lat":44.0381,"lon":144.93537,"kind":"go","what":"知床国道边的双股瀑布，冬天会部分结冰","when":"顺时针 1/4、反方向 1/2，从斜里往知床方向，来回约 30 km（估），和去根室的方向相反","note":"免费，停车场 35 台；冬天结不结冰、旁边小卖部开不开没查到","mq":"オシンコシンの滝","iq":"オシンコシンの滝 冬","file":"Oshinkoshin Falls (Shiretoko) オシンコシンの滝(知床).jpg","credit":"Hajime NAKANO，Wikimedia Commons，CC BY 2.0（夏天）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Oshinkoshin_Falls_(Shiretoko)_%E3%82%AA%E3%82%B7%E3%83%B3%E3%82%B3%E3%82%B7%E3%83%B3%E3%81%AE%E6%BB%9D(%E7%9F%A5%E5%BA%8A).jpg/960px-Oshinkoshin_Falls_(Shiretoko)_%E3%82%AA%E3%82%B7%E3%83%B3%E3%82%B3%E3%82%B7%E3%83%B3%E3%81%AE%E6%BB%9D(%E7%9F%A5%E5%BA%8A).jpg"},
+  {"name":"天に続く道（斜里）","lat":43.9064,"lon":144.78555,"kind":"go","what":"约 28 km 的直路一路伸向远方，冬天两边是雪原","when":"顺时针 1/4、反方向 1/2，斜里一带，绕约 10 km（估）","note":"下雪后除雪没跟上时可能进不去；展望停车场 8 台，冬天除不除雪没查到；背阴处容易结冰","mq":"天に続く道展望台 斜里町","iq":"天に続く道 冬","file":"The road leading to heaven 01.jpg","credit":"2023 年 8 月，Wikimedia Commons，CC BY 4.0（夏天）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/The_road_leading_to_heaven_01.jpg/960px-The_road_leading_to_heaven_01.jpg"},
+  {"name":"屈斜路湖 砂湯の白鳥","lat":43.62389,"lon":144.35956,"kind":"go","what":"湖边沙下涌温泉、冬天不冻，几百只天鹅聚在这里","when":"走根北峠封路时的备选线（斜里 → 国道 391 号 → 弟子屈）正好顺路；平时去要多约 1 小时","note":"天鹅 11 月到 4 月上旬，1～2 月最多；停车场免费 140 台","mq":"砂湯 屈斜路湖","iq":"砂湯 白鳥 冬","file":"屈斜路湖の白鳥 - panoramio.jpg","credit":"2013 年 2 月，pakku，Wikimedia Commons，CC BY 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/%E5%B1%88%E6%96%9C%E8%B7%AF%E6%B9%96%E3%81%AE%E7%99%BD%E9%B3%A5_-_panoramio.jpg/960px-%E5%B1%88%E6%96%9C%E8%B7%AF%E6%B9%96%E3%81%AE%E7%99%BD%E9%B3%A5_-_panoramio.jpg"},
+  {"name":"硫黄山（アトサヌプリ）","lat":43.61041,"lon":144.43864,"kind":"go","what":"雪地里冒白烟的火山喷气口，冬天对比特别强","when":"和砂湯、摩周湖一起，走弟子屈备选线时顺路","note":"停车场约 500 円（冬天收不收没查到）；出发前看火山信息","mq":"硫黄山 弟子屈町","iq":"硫黄山 弟子屈 冬","file":"Io mountain fumarole.jpg","credit":"ブルーノ・プラス，Wikimedia Commons，CC BY 4.0（秋天）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Io_mountain_fumarole.jpg/960px-Io_mountain_fumarole.jpg"},
+  {"name":"摩周湖第一展望台","lat":43.557,"lon":144.50742,"kind":"go","what":"冬天的摩周湖，晴天湖面深蓝、四周全白","when":"和砂湯、硫黄山一起，走弟子屈备选线时顺路","note":"第一展望台冬天能开到（再往第三展望台的路封）；楼顶カムイテラス冬季开不开说法不一；常有雾","mq":"摩周湖第一展望台","iq":"摩周湖 冬","file":"Lake Mashū Japan during wintertime in Akan National Park Hokkaidō.jpg","credit":"2019 年 1 月，Kpravin2，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Lake_Mash%C5%AB_Japan_during_wintertime_in_Akan_National_Park_Hokkaid%C5%8D.jpg/960px-Lake_Mash%C5%AB_Japan_during_wintertime_in_Akan_National_Park_Hokkaid%C5%8D.jpg"},
+  {"name":"花咲灯台・車石（根室）","lat":43.27844,"lon":145.58882,"kind":"go","what":"根室半岛南岸的灯塔，下面是放射状的玄武岩「車石」（天然纪念物）","when":"根室的逛日（顺时针 1/5、反方向 1/1），市区往南约 6 km","note":"停车场免费；冬天步道积不积雪没查到；根室市观光协会 0153-24-3104","mq":"花咲灯台車石","iq":"花咲灯台 車石 冬","file":"Hanasaki light house.JPG","credit":"100yen，Wikimedia Commons，CC BY-SA 3.0（夏天）","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Hanasaki_light_house.JPG/960px-Hanasaki_light_house.JPG"},
+  {"name":"金刀比羅神社（根室）","lat":43.34361,"lon":145.5875,"kind":"go","what":"1806 年高田屋嘉兵衛建的神社，高台上俯瞰根室港，新年参拜","when":"根室的逛日（顺时针 1/5、反方向 1/1 正好初詣），市区，不绕","note":"境内随时可进；社务所冬季 9:00～16:30；地图位置取自照片坐标","mq":"根室 金刀比羅神社","iq":"根室 金刀比羅神社","file":"Kotohira Shrine (Nemuro City).jpg","credit":"Crabnavi，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Kotohira_Shrine_(Nemuro_City).jpg/960px-Kotohira_Shrine_(Nemuro_City).jpg"},
+  {"name":"琵琶瀬展望台（浜中）","lat":43.04534,"lon":145.06958,"kind":"go","what":"一边是雪白的霧多布湿原，一边是太平洋","when":"顺时针 1/6、反方向 12/31，要离开国道 44 号走海边的道道 123，来回多 20～30 分钟（估）","note":"随时可看、免费；冬天道道 123 除不除雪没查到","mq":"琵琶瀬展望台","iq":"琵琶瀬展望台 冬","file":"","credit":"","img":""},
+  {"name":"愛冠岬（厚岸）","lat":43.01691,"lon":144.8377,"kind":"go","what":"厚岸湾口的岬角，太平洋一望无际，冬天空无一人","when":"顺时针 1/6、反方向 12/31，厚岸市区开车约 10 分钟","note":"停车场免费 12 台；冬天除不除雪没查到","mq":"愛冠岬 厚岸","iq":"愛冠岬 冬","file":"Cape Aikappu.JPG","credit":"2013 年 3 月，Highten31，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Cape_Aikappu.JPG/960px-Cape_Aikappu.JPG"},
+  {"name":"国泰寺（厚岸）","lat":43.03221,"lon":144.83837,"kind":"go","what":"1804 年幕府建的「蝦夷三官寺」之一，国家史迹，雪中的木造本堂","when":"顺时针 1/6、反方向 12/31，厚岸市区，绕约 5 分钟（估）","note":"冬天参拜时间、除雪没查到","mq":"国泰寺 厚岸","iq":"国泰寺 厚岸","file":"AkkeshiKokutaiji.jpg","credit":"Torbenbrinker，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/AkkeshiKokutaiji.jpg/960px-AkkeshiKokutaiji.jpg"},
+  {"name":"釧路フィッシャーマンズワーフMOO","lat":42.98182,"lon":144.38358,"kind":"go","what":"幣舞橋边的港口商场，买海产、吃炉端烧，冷天躲进去暖和","when":"顺时针 1/6 晚上、反方向 12/31 路过釧路（12/31 营业时间没查到）","note":"官方：1/1 全馆休，1/2、1/3 一楼 10:00～17:00，平时一楼 10:00～18:00","mq":"釧路フィッシャーマンズワーフMOO","iq":"釧路 MOO 冬","file":"Kushiro-Fisherman's-Wharf MOO EGG.jpg","credit":"MaedaAkihiko，Wikimedia Commons，CC0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Kushiro-Fisherman's-Wharf_MOO_EGG.jpg/960px-Kushiro-Fisherman's-Wharf_MOO_EGG.jpg"},
+  {"name":"細岡展望台（釧路湿原）","lat":43.09811,"lon":144.44931,"kind":"go","what":"俯瞰釧路湿原和蛇行的釧路川，冬天一片白","when":"顺时针 1/6 下午或 1/7 早上，釧路往北约 25 km（估）","note":"免费；冬天停车场除不除雪没查到","mq":"細岡展望台","iq":"細岡展望台 冬","file":"","credit":"","img":""},
+  {"name":"釧路市湿原展望台","lat":43.0739,"lon":144.32061,"kind":"go","what":"湿原西侧的展望台和展示馆，木栈道一圈","when":"顺时针 1/7 早上去鶴居的路上；反方向 12/31 正赶上休馆","note":"冬季 9:00～17:00，12/31～1/3 休；约 480 円","mq":"釧路市湿原展望台","iq":"釧路市湿原展望台 冬","file":"","credit":"","img":""},
+  {"name":"鶴居村のタンチョウ（鶴見台）","lat":43.17836,"lon":144.31953,"kind":"go","what":"冬天丹顶鹤聚在喂食场，雪地里成群起舞。这条路线上最稳的冬季看点","when":"顺时针 1/7 早上（已排进行程）：釧路 → 鶴居（约 30 km）→ 阿寒IC 上道東道｜反方向 12/31：阿寒IC 下 → 鶴居 → 釧路，多约 30 分钟（估）","note":"路边观赏、24 小时；喂食时间说法不一（约 8:30/9:00 和 13:30/14:30），禽流感时可能暂停；附近伊藤サンクチュアリ年末休到 1/1 左右。别进农田","mq":"鶴見台 鶴居村","iq":"鶴見台 タンチョウ 冬","file":"Grus japonensis Tsurui Tsurumidai.jpg","credit":"鶴見台 2006 年 1 月，Wikimedia Commons，Public domain","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Grus_japonensis_Tsurui_Tsurumidai.jpg/960px-Grus_japonensis_Tsurui_Tsurumidai.jpg"},
+  {"name":"阿寒国際ツルセンター","lat":43.14337,"lon":144.14909,"kind":"go","what":"丹顶鹤冬季喂食场，近距离能看到上百只","when":"顺时针 1/7（已排进行程）、反方向 12/31，阿寒IC 附近，绕约 10 km（估）","note":"グルス 9:00～17:00；观察センター 11～3 月 8:30～16:00；年末年始没查到，0154-66-4011","mq":"阿寒国際ツルセンター グルス","iq":"阿寒国際ツルセンター 冬","file":"Grus japonensis in flight at Akan International Crane Center.jpg","credit":"2007 年 2 月，Spaceaero2，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Grus_japonensis_in_flight_at_Akan_International_Crane_Center.jpg/960px-Grus_japonensis_in_flight_at_Akan_International_Crane_Center.jpg"},
+  {"name":"いけだワイン城（池田）","lat":42.91906,"lon":143.45784,"kind":"go","what":"像城堡的町营酒庄，买十勝葡萄酒，道東道下来就到","when":"顺时针 1/7（1/4 起开）；反方向 12/30 正赶上休馆，道東道池田IC 附近，绕 10 分钟以内（估）","note":"官方：12/28～1/2 休，1/3 特别营业，1/4 起 9:00～17:00；开车的人不能试喝","mq":"池田ワイン城","iq":"いけだワイン城","file":"Wine Castle in Ikeda, Hokkaido 03.jpg","credit":"ノボホシヨコロトソ，Wikimedia Commons，CC BY 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Wine_Castle_in_Ikeda,_Hokkaido_03.jpg/960px-Wine_Castle_in_Ikeda,_Hokkaido_03.jpg"},
+  {"name":"十勝川温泉と白鳥","lat":42.93417,"lon":143.29611,"kind":"go","what":"植物性的褐色「モール温泉」；旁边十勝川上有上千只天鹅越冬","when":"顺时针 1/7 住十勝川温泉（已排进行程）、反方向 12/30 住帯広时，市区往东北约 10～15 km（估）","note":"天鹅 11 月初到 5 月初；冬季灯光活动 1/23 才开始；各家当日泡汤时间没查","mq":"十勝川温泉","iq":"十勝川温泉 白鳥","file":"","credit":"","img":""},
+  {"name":"幸福駅（帯広）","lat":42.74525,"lon":143.16178,"kind":"go","what":"废线的旧车站，木头站舍贴满车票，雪景里很上相","when":"反方向 12/30、顺时针 1/8 早上，帯広市区往南约 20 km（估）","note":"站区随时可看、免费，停车场 36 台；小卖部冬季约 9:30～15:00，正月开不开没查到","mq":"幸福駅 帯広","iq":"幸福駅 冬","file":"Preserved JNR Kiha 22 at Kōfuku Station 2009-01-14.jpg","credit":"2009 年 1 月，MiNe，Wikimedia Commons，CC BY 2.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Preserved_JNR_Kiha_22_at_K%C5%8Dfuku_Station_2009-01-14.jpg/960px-Preserved_JNR_Kiha_22_at_K%C5%8Dfuku_Station_2009-01-14.jpg"},
+  {"name":"あさひかわラーメン村","lat":43.78174,"lon":142.4141,"kind":"luck","what":"8 家旭川拉面店集中在一起，冬天来一碗酱油猪骨","when":"顺时针 12/30 午饭、反方向 1/7 晚饭，旭川东边永山，来回约 50～70 分钟（估）","note":"11:00～20:00，各店不同；元旦开不开没查到，打 0166-48-2153","mq":"あさひかわラーメン村","iq":"あさひかわラーメン村","file":"Asahikawara-menmura.jpg","credit":"Hykw-a4，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Asahikawara-menmura.jpg/960px-Asahikawara-menmura.jpg"},
+  {"name":"和寒の越冬キャベツ（交流施設ひだまり）","lat":44.02759,"lon":142.41468,"kind":"luck","what":"和寒把卷心菜埋在雪下过冬，冬天从雪里挖出来，甜度很高","when":"顺时针 12/30、反方向 1/7，国道 40 号边上","note":"ひだまり 周一和年末年始休（非官方）；1 月初能不能看到挖、能不能买没查到","mq":"和寒町 交流施設ひだまり","iq":"和寒 越冬キャベツ","file":"","credit":"","img":""},
+  {"name":"道の駅 羊のまち 侍・しべつ","lat":44.17633,"lon":142.3927,"kind":"luck","what":"羊之町士別，吃本地产的羊肉","when":"顺时针 12/30、反方向 1/7，士別剣淵IC 附近","note":"冬季 10:00～17:00；旧资料说 12/31～1/3 休，没确认；0165-26-7097","mq":"道の駅 羊のまち 侍・しべつ","iq":"士別 羊","file":"","credit":"","img":""},
+  {"name":"名寄市北国博物館","lat":44.34156,"lon":142.46737,"kind":"luck","what":"室内的乡土和雪的展示，有傅科摆","when":"反方向 1/7 早上；顺时针 12/31 多半休，名寄市区","note":"9:00～17:00，周一和年末年始休（几号到几号没查到）；01654-3-2575","mq":"名寄市北国博物館","iq":"名寄市北国博物館","file":"Nayoro City Kitaguni Museum.jpg","credit":"Decogenasim，Wikimedia Commons，CC BY 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Nayoro_City_Kitaguni_Museum.jpg/960px-Nayoro_City_Kitaguni_Museum.jpg"},
+  {"name":"名寄ピヤシリスキー場","lat":44.405,"lon":142.52,"kind":"luck","what":"名寄的滑雪场，粉雪；有夜场","when":"顺时针 12/30 傍晚、反方向 1/6 傍晚，和サンピラー同一处","note":"2026-27 季预定 12/11 开；往年 1/1、1/2 没有夜场；位置是大约的；01654-2-1180","mq":"名寄ピヤシリスキー場","iq":"ピヤシリスキー場","file":"ピヤシリスキー場2.jpg","credit":"Wakimasa，Wikimedia Commons，CC0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/%E3%83%94%E3%83%A4%E3%82%B7%E3%83%AA%E3%82%B9%E3%82%AD%E3%83%BC%E5%A0%B42.jpg/960px-%E3%83%94%E3%83%A4%E3%82%B7%E3%83%AA%E3%82%B9%E3%82%AD%E3%83%BC%E5%A0%B42.jpg"},
+  {"name":"名寄のサンピラー（道立サンピラーパーク）","lat":44.37383,"lon":142.47525,"kind":"luck","what":"零下 15 度以下、晴天无风的清晨，阳光变成一根竖直的光柱","when":"顺时针 12/31 早上、反方向 1/7 早上（两个方向都住名寄）","note":"纯看运气，多在 1 月中旬到 2 月上旬；公园年末年始休，但光柱在哪都能看；清晨路面多是黑冰","mq":"道立サンピラーパーク 名寄","iq":"サンピラー 名寄","file":"Nayoro-Onsen.Sunpillar01.JPG","credit":"なよろ温泉一带的光柱，RJD，Wikimedia Commons，CC BY 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Nayoro-Onsen.Sunpillar01.JPG/960px-Nayoro-Onsen.Sunpillar01.JPG"},
+  {"name":"幌延トナカイ観光牧場","lat":45.04085,"lon":141.8611,"kind":"luck","what":"日本唯一的驯鹿牧场，冬天有驯鹿拉雪橇","when":"反方向 1/6 路过幌延；顺时针 12/31 正赶上休业","note":"多数说法 12/31～1/5 和每周一、二休，也有说法牧场无休；雪橇 10:00～16:00，天气差停；01632-5-2050","mq":"幌延町トナカイ観光牧場","iq":"幌延 トナカイ 冬","file":"","credit":"","img":""},
+  {"name":"道の駅 さるふつ公園","lat":45.32914,"lon":142.1773,"kind":"luck","what":"国道 238 号上的休息点，猿払扇贝的产地","when":"顺时针 1/2、反方向 1/4，国道上，不绕","note":"营业时间各来源不一，年末年始休（日期没查到）；01635-2-2311","mq":"道の駅さるふつ公園","iq":"道の駅さるふつ公園","file":"","credit":"","img":""},
+  {"name":"道の駅 おこっぺ","lat":44.46936,"lon":143.11726,"kind":"luck","what":"乳制品之町興部，牛奶和冰淇淋，旧车站改的休息点","when":"顺时针 1/2、反方向 1/4，国道 238 号上，不绕","note":"冬季 9:00～17:00；观光案内所 12/31～1/5 休（非官方）；0158-82-2385","mq":"道の駅おこっぺ","iq":"道の駅おこっぺ","file":"","credit":"","img":""},
+  {"name":"網走湖のワカサギ釣り","lat":43.975,"lon":144.135,"kind":"luck","what":"在结冰的湖面上凿洞钓公鱼，钓上来当场炸天妇罗","when":"顺时针 1/3、反方向 1/2～1/3，網走湖北岸呼人一带，绕 5～15 km（估）","note":"每年 1/5～1/15 之间才开（看冰），1 月初多半还没开；网走市观光协会 0152-44-5849。地图位置是大约的","mq":"呼人浦 網走湖 ワカサギ釣り","iq":"網走湖 ワカサギ釣り","file":"","credit":"","img":""},
+  {"name":"道の駅 はなやか小清水","lat":43.93352,"lon":144.45376,"kind":"luck","what":"小清水原生花园旁的休息点，远看雪原和海岸线","when":"顺时针 1/4、反方向 1/2，国道 244 号上，不绕","note":"冬季营业时间各来源不一，餐厅 1/1 休；0152-67-7752","mq":"道の駅はなやか小清水","iq":"道の駅はなやか小清水","file":"","credit":"","img":""},
+  {"name":"野付半島（トドワラ・氷平線）","lat":43.58998,"lon":145.3352,"kind":"luck","what":"海水泡枯的冷杉林；野付湾冻住时能走到冰面上，看冰和天连成一条线","when":"顺时针 1/4、反方向 1/2，標津附近，往返约 30～40 km（估）","note":"ネイチャーセンター 12/30～1/5 休（厕所也不能用），冬季 9:00～16:00；湾面 1 月才开始冻，1 月初多半还走不上去","mq":"野付半島ネイチャーセンター","iq":"野付半島 トドワラ 冬","file":"Todowara.jpg","credit":"FoxyStranger Kawasaki，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Todowara.jpg/960px-Todowara.jpg"},
+  {"name":"霧多布岬のラッコ","lat":43.07603,"lon":145.17265,"kind":"luck","what":"日本唯一能从岸上看到野生海獭的地方","when":"顺时针 1/6、反方向 12/31，厚岸附近，绕约 40 km（估）","note":"冬天海獭多在远海，看到的机会小，不建议专程；停车场免费 50 台","mq":"霧多布岬 湯沸岬 浜中町","iq":"霧多布岬 ラッコ","file":"Kiritappu cape.jpg","credit":"Snap55，Wikimedia Commons，CC BY 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Kiritappu_cape.jpg/960px-Kiritappu_cape.jpg"},
+  {"name":"阿寒湖","lat":43.433,"lon":144.093,"kind":"luck","what":"结冰的湖面上有冰上活动，湖边是阿伊努文化的温泉街","when":"顺时针 1/7、反方向 12/31，从阿寒IC 往北单程约 40 km（估），大绕路","note":"冰上活动往年预定 1/1 起，看冰况（非官方资料）；12/31 多半还没开始，1/7 去要多约 2 小时","mq":"阿寒湖温泉","iq":"阿寒湖 冬","file":"Lake Akan shore in early winter.jpg","credit":"2019 年 11 月，ブルーノ・プラス，Wikimedia Commons，CC BY 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Lake_Akan_shore_in_early_winter.jpg/960px-Lake_Akan_shore_in_early_winter.jpg"},
+  {"name":"十勝のジュエリーアイス","lat":42.68917,"lon":143.65806,"kind":"luck","what":"十勝川的冰块冲上海滩，朝阳照着像宝石","when":"反方向 12/30～12/31、顺时针 1/7～1/8，帯広～釧路之间的海边（大津），绕约 40 km（估）","note":"一般 1 月中旬到 2 月，有的年份 1/8 就有；停车场免费，走几百米到海边","mq":"大津海岸 ジュエリーアイス 豊頃町","iq":"ジュエリーアイス 豊頃","file":"Jewelry-Ice Otsu-beach.jpg","credit":"MaedaAkihiko，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Jewelry-Ice_Otsu-beach.jpg/960px-Jewelry-Ice_Otsu-beach.jpg"},
+  {"name":"ばんえい十勝（帯広競馬場）","lat":42.921,"lon":143.18217,"kind":"luck","what":"世界唯一的挽马赛：巨型马拖着铁橇爬坡","when":"反方向 12/30 住帯広、顺时针 1/7 住十勝川温泉","note":"正月比赛往年 1/2～1/4，12/30、1/7 有没有比赛没查到；2027 年日程没公布","mq":"帯広競馬場 ばんえい十勝","iq":"ばんえい十勝","file":"Kanesa-black 2013obihirokinen.jpg","credit":"2013 年 1 月 2 日，ZaiReisai，Wikimedia Commons，CC BY-SA 3.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Kanesa-black_2013obihirokinen.jpg/960px-Kanesa-black_2013obihirokinen.jpg"},
+  {"name":"オホーツクミュージアムえさし（枝幸）","lat":44.93925,"lon":142.56751,"kind":"skip","what":"鄂霍次克文化的考古展，室内","when":"两个方向都正赶上休馆（顺时针 1/2、反方向 1/4 周一）","note":"9:00～17:00，12/30～1/4 休，周一休","mq":"オホーツクミュージアムえさし","iq":"オホーツクミュージアムえさし","file":"オホーツクミュージアムえさし.jpg","credit":"Zoro kengo，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/%E3%82%AA%E3%83%9B%E3%83%BC%E3%83%84%E3%82%AF%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0%E3%81%88%E3%81%95%E3%81%97.jpg/960px-%E3%82%AA%E3%83%9B%E3%83%BC%E3%83%84%E3%82%AF%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0%E3%81%88%E3%81%95%E3%81%97.jpg"},
+  {"name":"オホーツク流氷公園（紋別）","lat":44.31393,"lon":143.39972,"kind":"skip","what":"流冰季的公园，GIZA 就在里面","when":"顺时针 1/2、反方向 1/3","note":"流冰 1 月下旬以后才来，1 月初只有雪地；GIZA 已排进行程","mq":"北海道立オホーツク流氷公園","iq":"オホーツク流氷公園","file":"","credit":"","img":""},
+  {"name":"ところ遺跡の森（常呂）","lat":44.12421,"lon":143.97587,"kind":"skip","what":"雪里的复原竖穴住居和遗迹坑，馆内有鄂霍次克文化出土品","when":"两个方向都是 1/3 路过，正赶上休馆（1/6 起才开）","note":"9:00～17:00，周一休，12/29～1/5 休 → 1/6 起才开，280 円","mq":"ところ遺跡の森","iq":"ところ遺跡の森 冬","file":"Tokoro Site (Tokoro Forest Park of Archaeological Sites).jpg","credit":"北見市ところ遺跡の森，Wikimedia Commons，CC BY 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Tokoro_Site_(Tokoro_Forest_Park_of_Archaeological_Sites).jpg/960px-Tokoro_Site_(Tokoro_Forest_Park_of_Archaeological_Sites).jpg"},
+  {"name":"標津サーモン科学館","lat":43.6593,"lon":145.11517,"kind":"skip","what":"鲑鱼主题水族馆","when":"顺时针 1/4、反方向 1/2 路过標津","note":"12 月～1 月冬季休馆（2/1 开）；有报道说 1/1～1/3 特别开馆，年份不明","mq":"標津サーモン科学館","iq":"標津サーモン科学館","file":"Shibetsu Salmon Museum.JPG","credit":"KishujiRapid，Wikimedia Commons，CC BY-SA 4.0","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Shibetsu_Salmon_Museum.JPG/960px-Shibetsu_Salmon_Museum.JPG"},
+  {"name":"トマム アイスヴィレッジ","lat":43.06705,"lon":142.62181,"kind":"skip","what":"冰砌的小村子，有冰教堂、冰吧","when":"道東道トマムIC 附近","note":"只在晚上开（往年 17:00～22:00），和路线时间对不上；2026-27 季预定 12/20～3/10","mq":"星野リゾート トマム アイスヴィレッジ","iq":"トマム アイスヴィレッジ","file":"","credit":"","img":""},
+  {"name":"白ひげの滝（美瑛）","lat":43.47458,"lon":142.63919,"kind":"skip","what":"从崖壁渗出的瀑布落进蓝色河水，冬天有点灯","when":"不顺路：旭川往返约 100 km","note":"点灯傍晚到 21:00；停车场约 22 台，冬天地面结冰、桥上风大","mq":"白ひげの滝 美瑛","iq":"白ひげの滝 冬","file":"","credit":"","img":""},
+  {"name":"砂澤ビッキ記念館（音威子府）","lat":44.73765,"lon":142.19605,"kind":"skip","what":"雕刻家砂澤ビッキ的美术馆","when":"顺时针 12/31、反方向 1/6 路过音威子府","note":"只在 4/26～10/31 开，冬天关","mq":"エコミュージアムおさしまセンター","iq":"砂澤ビッキ記念館","file":"","credit":"","img":""},
+  {"name":"クッチャロ湖（浜頓別）","lat":45.13,"lon":142.33,"kind":"skip","what":"拉姆萨尔湿地，天鹅中途停留地","when":"顺时针 1/2、反方向 1/4 路过","note":"冬天湖面几乎全冻，天鹅少，3～4 月才多","mq":"クッチャロ湖","iq":"クッチャロ湖 白鳥","file":"","credit":"","img":""}];
+/* ---------- 景点：地图标点、悬停卡片、列表 ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const KIND = { go: '比较稳', luck: '看运气', skip: '1 月初不建议' };
+const gmap = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const gimg = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
+let showSpots = true;
+function spotPins() {
+  if (!showSpots) return '';
+  return SPOTS.map((p, i) => {
+    const [x, y] = pj(p.lon, p.lat);
+    return `<g class="pin ${p.kind}" data-spot="${i}" tabindex="0" role="button" aria-label="景点 ${i + 1} ${esc(p.name)}"><rect x="${x - 6.5}" y="${y - 6.5}" width="13" height="13" rx="2" transform="rotate(45 ${x} ${y})"/><text x="${x}" y="${y + 3.3}" text-anchor="middle">${i + 1}</text></g>`;
+  }).join('');
+}
+function spotInner(p, i) {
+  return `${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="noimg">没找到可用的照片，点下面「看照片」</div>'}
+  <div class="spot-body"><h4><span class="num ${p.kind}">${i + 1}</span>${esc(p.name)}</h4><p class="kind">${KIND[p.kind]}</p><p>${esc(p.what)}</p>
+  <p class="when"><b>哪天顺路</b>${esc(p.when)}</p><p class="muted">${esc(p.note)}</p>
+  <p class="links"><a href="${gmap(p.mq)}" target="_blank" rel="noopener">Google 地图</a><a href="${gimg(p.iq)}" target="_blank" rel="noopener">看照片</a></p>
+  ${p.credit ? `<p class="credit">图：${esc(p.credit)}</p>` : ''}</div>`;
+}
+['go', 'luck', 'skip'].forEach(k => {
+  document.getElementById('spots-' + k).innerHTML = SPOTS.map((p, i) => [p, i]).filter(([p]) => p.kind === k)
+    .map(([p, i]) => `<article class="card spot" id="spot-${i + 1}">${spotInner(p, i)}</article>`).join('');
+});
+const pop = document.getElementById('spot-pop');
+const mapEl = document.getElementById('map');
+let popTimer = null, popPinned = false, popIdx = -1;
+function openPop(i, g) {
+  clearTimeout(popTimer);
+  if (popIdx !== i) { pop.innerHTML = spotInner(SPOTS[i], i); popIdx = i; }
+  pop.hidden = false;
+  const box = pop.parentElement.getBoundingClientRect(), r = g.getBoundingClientRect();
+  const w = pop.offsetWidth, ht = pop.offsetHeight;
+  let x = r.right - box.left + 10;
+  if (x + w > box.width) x = r.left - box.left - w - 10;
+  if (x < 0) x = Math.max(6, (box.width - w) / 2);
+  const y = Math.max(6, Math.min(r.top - box.top - 30, box.height - ht - 6));
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  mapEl.querySelectorAll('.pin.on').forEach(e => e.classList.remove('on'));
+  g.classList.add('on');
+}
+function closePop() {
+  clearTimeout(popTimer); pop.hidden = true; popPinned = false;
+  mapEl.querySelectorAll('.pin.on').forEach(e => e.classList.remove('on'));
+}
+const laterClose = () => { if (!popPinned) { clearTimeout(popTimer); popTimer = setTimeout(closePop, 250); } };
+mapEl.addEventListener('mouseover', e => { const g = e.target.closest('.pin'); if (g && !popPinned) openPop(+g.dataset.spot, g); });
+mapEl.addEventListener('mouseout', e => { if (e.target.closest('.pin')) laterClose(); });
+mapEl.addEventListener('focusin', e => { const g = e.target.closest('.pin'); if (g && !popPinned) openPop(+g.dataset.spot, g); });
+mapEl.addEventListener('focusout', e => { if (e.target.closest('.pin')) laterClose(); });
+function pinClick(g) {
+  const i = +g.dataset.spot;
+  if (popPinned && popIdx === i) closePop(); else { popPinned = true; openPop(i, g); }
+}
+mapEl.addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) pinClick(g); });
+mapEl.addEventListener('keydown', e => { const g = e.target.closest('.pin'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pinClick(g); } });
+pop.addEventListener('mouseenter', () => clearTimeout(popTimer));
+pop.addEventListener('mouseleave', laterClose);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
+document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#spot-pop') && !e.target.closest('.pin')) closePop(); });
+document.getElementById('spot-toggle').addEventListener('change', e => {
+  showSpots = e.target.checked; closePop(); show((location.hash.slice(1) || 'l1').toUpperCase());
+});
+/* SPOTS-END */
+/* ===================== 渲染 ===================== */
+const $ = s => document.querySelector(s);
+const yen = n => Math.round(n).toLocaleString('ja-JP');
+const total = p => Object.values(p.cost).reduce((a, b) => a + b, 0);
+const man = n => (n / 10000).toFixed(1);
+const dayColor = i => `var(--d${i + 1})`;
+const catColor = i => `var(--d${i + 1})`;
+const shortDate = s => s.replace(/（.）/, '');
+
+const pj = (lon, lat) => [(lon - LON0) * SX, (LAT1 - lat) * SY];
+const pt = id => pj(PLACES[id][1], PLACES[id][2]);
+const pts = arr => arr.map(a => pj(a[0], a[1]).map(v => v.toFixed(1)).join(',')).join(' ');
+function ellipse(lon, lat, rx, ry, rot = 0) {
+  const [x, y] = pj(lon, lat);
+  return `<ellipse class="lake" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})"/>`;
+}
+function label(id, big) {
+  const [name, , , pos] = PLACES[id];
+  const [x, y] = pt(id);
+  const o = big ? 13 : 9;
+  const m = { t: [0, -o - 4, 'middle'], b: [0, o + 15, 'middle'], l: [-o - 3, 6, 'end'], r: [o + 3, 6, 'start'], tl: [o, -o - 4, 'end'] }[pos];
+  return `<text class="lbl ${big ? 'big' : ''}" x="${x + m[0]}" y="${y + m[1]}" text-anchor="${m[2]}">${name}</text>`;
+}
+
+function renderMap(plan) {
+  let s = `<rect class="sea" width="642" height="600"/>`;
+  s += `<polygon class="land" points="${pts(COAST)}"/>`;
+  s += `<polyline class="spit-edge" points="${pts(SPIT)}"/><polyline class="spit" points="${pts(SPIT)}"/>`;
+  s += ellipse(143.86, 44.13, 15, 5, -18) + ellipse(142.33, 45.13, 5, 4);
+  s += `<text class="sea-label" x="400" y="200">オホーツク海</text><text class="sea-label" x="430" y="585">太 平 洋</text>`;
+  const km50 = 50 / 79.9 * SX;
+  s += `<line class="scale" x1="${620 - km50}" y1="40" x2="620" y2="40"/><line class="scale" x1="${620 - km50}" y1="34" x2="${620 - km50}" y2="46"/><line class="scale" x1="620" y1="34" x2="620" y2="46"/><text class="scale-t" x="${620 - km50 / 2}" y="28" text-anchor="middle">50 km</text>`;
+  plan.days.forEach((d, i) => {
+    const p = d.route.map(r => pt(r.replace('~', '')).map(v => v.toFixed(1)).join(',')).join(' ');
+    s += `<polyline class="route" data-day="${i}" points="${p}" stroke="${dayColor(i)}"${d.train ? ' stroke-dasharray="2 9"' : ''}/>`;
+  });
+  const nights = {}; plan.days.forEach((d, i) => { if (d.stay) (nights[d.stay[0]] ||= []).push(i + 1); });
+  const seen = new Set(Object.keys(nights));
+  plan.days.forEach(d => d.route.forEach(r => { if (!r.startsWith('~')) seen.add(r); }));
+  let marks = '', labels = '';
+  seen.forEach(id => {
+    const [x, y] = pt(id);
+    if (nights[id]) {
+      marks += `<circle class="night" cx="${x}" cy="${y}" r="${nights[id].length > 1 ? 17 : 11}"/><text class="night-num" x="${x}" y="${y + 4.5}" text-anchor="middle">${nights[id].join('·')}</text>`;
+      labels += label(id, true);
+    } else {
+      const big = ['cts', 'nosappu', 'soya'].includes(id);
+      marks += `<circle class="stop" cx="${x}" cy="${y}" r="${big ? 7 : 5}"/>`;
+      labels += label(id, big);
+    }
+  });
+  $('#map').innerHTML = s + marks + labels + spotPins();
+  $('#daykey').innerHTML = plan.days.map((d, i) =>
+    `<button data-day="${i}" style="color:${dayColor(i)}"><i style="background:${dayColor(i)}"></i><span style="color:var(--fg)">第 ${i + 1} 天 ${shortDate(d.date)}</span></button>`).join('');
+}
+
+function renderSummary(plan) {
+  const t = total(plan);
+  const rows = COST_KEYS.map(([k, n], i) => !plan.cost[k] ? '' : `<tr><td><i style="background:${catColor(i)}"></i>${n}</td><td class="num">${yen(plan.cost[k])}</td><td class="num">${yen(plan.cost[k] * PAX)}</td></tr>`).join('');
+  $('#summary').innerHTML = `
+    <div class="eyebrow">方案 ${plan.id} · ${plan.len}</div>
+    <h2 style="margin:2px 0 10px">${plan.dates}　每人约 ${man(t)} 万 · 4 人共约 ${man(t * PAX)} 万</h2>
+    <div class="facts">
+      <div><b>机票</b>${plan.fly.join('<br>')}</div>
+      <div><b>租车</b>${plan.car}</div>
+    </div>
+    <table class="breakdown num"><thead><tr><th></th><th>每人</th><th>4 人合计</th></tr></thead><tbody>${rows}<tr><td>合计</td><td>${yen(t)}</td><td>${yen(t * PAX)}</td></tr></tbody></table>
+    ${plan.notesPlan ? `<p class="muted" style="font-size:12.5px;margin:8px 0 0">${plan.notesPlan}</p>` : ''}`;
+}
+
+function renderDays(plan) {
+  $('#days').innerHTML = plan.days.map((d, i) => {
+    const stops = d.stops.map(([t, txt, tag]) => {
+      const tg = tag === 'pro' ? '<span class="tag pro">老手开</span>' : tag === 'new' ? '<span class="tag new">新手可练</span>' : tag === 'opt' ? '<span class="tag opt">可选</span>' : '';
+      return `<li><span class="t num">${t}</span><span>${txt}${tg}</span></li>`;
+    }).join('');
+    const notes = d.notes ? `<div class="note"><ul>${d.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : '';
+    const stay = d.stay ? `<div class="stay"><span class="k">住</span><span>${PLACES[d.stay[0]][0]} · ${d.stay[1]}</span>${d.stay[3] ? '<span class="onsen">温泉</span>' : ''}<span class="p num">${yen(d.stay[2])}<small> / 4 人${d.stay[4] ? '（估）' : ''}</small></span></div>`
+      : `<div class="stay"><span class="k">回</span><span>当天飞回东京</span></div>`;
+    return `<article class="day" data-day="${i}" style="--dc:${dayColor(i)}" tabindex="0">
+      <div class="day-head"><span class="day-no">第 ${i + 1} 天</span><span class="day-date">${d.date}</span>${d.km ? `<span class="day-km">${d.km}</span>` : ''}<span class="day-title">${d.title}</span></div>
+      <ul class="stops">${stops}</ul>${notes}${stay}</article>`;
+  }).join('');
+}
+
+function renderPlans(cur) {
+  const sorted = [...PLANS].sort((a, b) => total(a) - total(b));
+  $('#plans').innerHTML = sorted.map(p => `<button class="plan" data-plan="${p.id}" aria-pressed="${p.id === cur}">
+    ${p.star || p.badge ? `<span class="star">${p.star ? '推荐' : p.badge}</span>` : ''}
+    <span class="id">${p.id} <span style="font-weight:500;font-size:14px">${p.name}</span></span>
+    <span class="meta">${p.dates}<br>${p.len}</span>
+    <span class="total num">${man(total(p))}<small>万日元/人</small></span>
+    <span class="meta num">4 人共 ${man(total(p) * PAX)} 万</span>
+    <span class="meta">${p.pitch}</span></button>`).join('');
+  const max = 200000;
+  $('#bars').innerHTML = sorted.map(p => `<button class="bar-row" data-plan="${p.id}" aria-pressed="${p.id === cur}" aria-label="方案 ${p.id} 每人 ${man(total(p))} 万，4 人共 ${man(total(p) * PAX)} 万">
+    <span class="bar-label">${p.id}</span>
+    <span class="bar">${COST_KEYS.map(([k, n], i) => `<span title="${n} ${yen(p.cost[k] || 0)}" style="width:${(p.cost[k] || 0) / max * 100}%;background:${catColor(i)}"></span>`).join('')}</span>
+    <span class="bar-total num">${man(total(p))} 万<small style="color:var(--muted);font-weight:400"> / 4 人 ${man(total(p) * PAX)} 万</small></span></button>`).join('');
+  $('#legend').innerHTML = COST_KEYS.map(([k, n], i) => `<span><i style="background:${catColor(i)}"></i>${n}</span>`).join('');
+}
+
+function focusDay(i) {
+  const svg = $('#map');
+  svg.classList.toggle('focus', i !== null);
+  svg.querySelectorAll('.route').forEach(r => r.classList.toggle('on', +r.dataset.day === i));
+  document.querySelectorAll('.day').forEach(d => d.classList.toggle('on', +d.dataset.day === i));
+  document.querySelectorAll('#daykey button').forEach(b => b.classList.toggle('on', +b.dataset.day === i));
+}
+
+function show(id) {
+  const plan = PLANS.find(p => p.id === id) || PLANS[0];
+  renderPlans(plan.id); renderMap(plan); renderSummary(plan); renderDays(plan);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-plan]');
+  if (b) { location.hash = b.dataset.plan.toLowerCase(); return; }
+  const k = e.target.closest('#daykey button');
+  if (k) { const i = +k.dataset.day; focusDay(k.classList.contains('on') ? null : i); }
+});
+const days = $('#days');
+days.addEventListener('mouseover', e => { const d = e.target.closest('.day'); if (d) focusDay(+d.dataset.day); });
+days.addEventListener('mouseleave', () => focusDay(null));
+days.addEventListener('focusin', e => { const d = e.target.closest('.day'); if (d) focusDay(+d.dataset.day); });
+days.addEventListener('focusout', () => focusDay(null));
+
+const fromHash = () => show((location.hash.slice(1) || 'l1').toUpperCase());
+window.addEventListener('hashchange', fromHash);
+fromHash();
+</script>
