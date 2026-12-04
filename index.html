@@ -337,6 +337,14 @@ footer { font-size: 12.5px; color: var(--muted); }
 .score-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .score-pick label { cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
 .score-pick b { font-weight: 600; }
+/* 离当前方案路线多远：顺路照常，稍绕路虚线边，远的变淡 */
+.pin.r-near::before { border-style: dashed; }
+.pin.r-far { opacity: .35; }
+.pin.r-far:hover { opacity: 1; }
+.spot-body .reach { font-size: 12px; margin: 2px 0 4px; }
+.spot-body .reach.on { color: #2e9d5b; }
+.spot-body .reach.near { color: #d58a00; }
+.spot-body .reach.far { color: var(--muted); }
 /* SPOTS-CSS-END */
 </style>
 
@@ -367,7 +375,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     <div class="card mapbox">
       <div id="map" role="region" aria-label="北海道路线地图"></div>
       <div class="daykey" id="daykey"></div>
-      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span></div>
+      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><span>景点边框：实线 = 顺路（离路线 2 km 内），虚线 = 稍绕路（15 km 内），变淡 = 离路线远</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span></div>
     </div>
     <div class="detail-grid">
       <div id="days"></div>
@@ -1177,19 +1185,46 @@ let showSpots = true, showSki = false; // 滑雪场默认不显示
 const pickScores = new Set([2, 3]);
 const scoreOf = p => p.score || 0;
 const stars = n => `<span class="stars s${n}" title="评分 ${n} / 3">${n ? '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>' : '可跳过'}</span>`;
+// 离当前方案路线多远：景点到每天实际道路折线的最短直线距离（km），换方案时重算
+let spotPlan = null, distPlan = null, distOf = []; // spotPlan 由页面的 show() 设置（这段代码比 curPlan 的声明先跑）
+function updateDist() {
+  if (!spotPlan || distPlan === spotPlan.id) return;
+  distPlan = spotPlan.id;
+  const segs = spotPlan.days.flatMap(d => { const l = routeLine(d); return l.slice(1).map((q, k) => [l[k], q]); });
+  distOf = SPOTS.map(p => {
+    const kx = 111.32 * Math.cos(p.lat * Math.PI / 180), ky = 110.57, P = [p.lon * kx, p.lat * ky];
+    let best = Infinity;
+    for (const [[a1, o1], [a2, o2]] of segs) {
+      const A = [o1 * kx, a1 * ky], B = [o2 * kx, a2 * ky], dx = B[0] - A[0], dy = B[1] - A[1];
+      const t = Math.max(0, Math.min(1, ((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / (dx * dx + dy * dy || 1)));
+      best = Math.min(best, Math.hypot(P[0] - A[0] - t * dx, P[1] - A[1] - t * dy));
+    }
+    return best;
+  });
+}
+// 顺路 ≤2 km；稍绕路 ≤15 km；再远就是专门跑一趟
+const reachOf = i => { const d = distOf[i]; return d == null ? '' : d <= 2 ? 'on' : d <= 15 ? 'near' : 'far'; };
+function reachLine(i) {
+  const r = reachOf(i), d = distOf[i];
+  if (!r) return '';
+  const km = d < 1 ? '1 km 内' : '约 ' + Math.round(d) + ' km';
+  const id = spotPlan.id;
+  const t = { on: `顺路：离 ${id} 路线 ${km}`, near: `稍绕路：离 ${id} 路线直线${km}，来回多开约 ${Math.round(d * 2.5)} km`, far: `离 ${id} 路线较远：直线${km}` }[r];
+  return `<p class="reach ${r}">${t}</p>`;
+}
 function spotInner(p, i) {
   return `${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="noimg">没找到可用的照片，点下面「看照片」</div>'}
-  <div class="spot-body"><h4><span class="num ${p.kind}">${i + 1}</span>${esc(p.name)}</h4><p class="kind">${KIND[p.kind]}${stars(scoreOf(p))}</p><p>${esc(p.what)}</p>
+  <div class="spot-body"><h4><span class="num ${p.kind}">${i + 1}</span>${esc(p.name)}</h4><p class="kind">${KIND[p.kind]}${stars(scoreOf(p))}</p>${reachLine(i)}<p>${esc(p.what)}</p>
   <p class="when"><b>哪天顺路</b>${esc(p.when)}</p><p class="muted">${esc(p.note)}</p>
   <p class="links"><a href="${gmap(p.mq)}" target="_blank" rel="noopener">Google 地图</a><a href="${gimg(p.iq)}" target="_blank" rel="noopener">看照片</a></p>
   ${p.credit ? `<p class="credit">图：${p.page ? `<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</p>` : ''}</div>`;
 }
 // 地图上的标点：景点是菱形，滑雪场是三角，3 分的带金圈；鼠标移上去或点一下弹出卡片
 function renderSpots(layer) {
-  layer.clearLayers();
+  layer.clearLayers(); updateDist();
   SPOTS.forEach((p, i) => {
     if ((p.kind === 'ski' ? !showSki : !showSpots) || !pickScores.has(scoreOf(p))) return;
-    const icon = L.divIcon({ className: 'pin-wrap', html: `<div class="pin ${p.kind}${scoreOf(p) === 3 ? ' top' : ''}"><span>${i + 1}</span></div>`, iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -8] });
+    const icon = L.divIcon({ className: 'pin-wrap', html: `<div class="pin ${p.kind}${scoreOf(p) === 3 ? ' top' : ''} r-${reachOf(i)}"><span>${i + 1}</span></div>`, iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -8] });
     const m = L.marker([p.lat, p.lon], { icon, title: p.name, riseOnHover: true, zIndexOffset: scoreOf(p) * 100 });
     m.bindPopup(() => spotInner(p, i), { className: 'spot-popup', maxWidth: 290, minWidth: 260, autoPanPadding: [16, 16] });
     m.on('mouseover', () => m.openPopup());
@@ -1197,6 +1232,7 @@ function renderSpots(layer) {
   });
 }
 function renderSpotLists() {
+  updateDist();
   ['go', 'luck', 'ski', 'skip'].forEach(k => {
     const items = SPOTS.map((p, i) => [p, i]).filter(([p]) => p.kind === k && pickScores.has(scoreOf(p)));
     document.getElementById('spots-' + k).innerHTML = items.length
@@ -1384,6 +1420,7 @@ function show(id) {
   const plan = PLANS.find(p => p.id === id) || PLANS.find(p => p.id === DEFAULT_PLAN);
   curPlan = plan;
   renderPlans(plan.id); renderMap(plan); renderSummary(plan);
+  spotPlan = plan; renderSpots(spotLayer); renderSpotLists(); // 景点按这个方案的路线重新标顺路/稍绕/远
   selectDay(Math.min(curDay, plan.days.length - 1), false);
   showAll(); // 切方案时地图默认看全程，下面的逐日行程停在原来那天
 }
