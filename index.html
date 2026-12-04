@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>北海道一圈 12/31～1/8：4 人，最北宗谷岬＋最东纳沙布岬（8 个版本）</title>
+<title>北海道一圈 12/31～1/8：4 人，最北宗谷岬＋最东纳沙布岬（9 个版本）</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -333,7 +333,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   <header id="sec-top">
         <div class="eyebrow">4 人 · 东京⇄新千岁往返（机票已订）· 12/31（四）～1/8（五）9 天 8 晚 · 新千岁借还车</div>
     <h1>北海道一圈：最北和最东</h1>
-    <p>4 个人，12/31 上午从东京飞新千岁（11:45 到），1/8 晚上 21:45 飞回来。从新千岁出发绕北海道东北半边一圈，最北到宗谷岬，最东到纳沙布岬，元旦看初日の出。条件：旭川最多住 1 晚（这次不住，第一晚直接开到名寄）；过了音威子府就往海边去，沿日本海的オロロンライン开到稚内；根室住 2 晚；按「一天开车、一天逛」排。顺时针（先北后东）走一圈，8 个版本：标准、最省、温泉、網走连住，以及在網走连住基础上的帯広收尾、绕羅臼、两者合并，还有 1/3 住登栄床（サロマ湖）的版本。1/1 全部走道道 119 号直出日本海。点版本可以切换。</p>
+    <p>4 个人，12/31 上午从东京飞新千岁（11:45 到），1/8 晚上 21:45 飞回来。从新千岁出发绕北海道东北半边一圈，最北到宗谷岬，最东到纳沙布岬，元旦看初日の出。条件：旭川最多住 1 晚（这次不住，第一晚直接开到名寄）；过了音威子府就往海边去，沿日本海的オロロンライン开到稚内；根室住 2 晚；按「一天开车、一天逛」排。顺时针（先北后东）走一圈，9 个版本：标准、最省、温泉、網走连住，以及在網走连住基础上的帯広收尾、绕羅臼、两者合并，还有 1/3 住登栄床（サロマ湖）的版本，和内容同 L7 的「未知旅途」。1/1 全部走道道 119 号直出日本海。点版本可以切换。</p>
   </header>
 
   <section class="plans" id="plans" aria-label="选择版本"></section>
@@ -948,6 +948,16 @@ const PLANS = [
       st('nayoro', 'ホテルマイステイズ名寄', 17044), st('wakkanai', 'ドーミーイン稚内（大浴场）', 22124), st('wakkanai', 'ドーミーイン稚内（连住）', 21138),
       st('toeitoko', '住处自己定（价没算）', 0, false, true), st('abashiri', '網走ロイヤルホテル', 22550),
       st('nemuro', 'ホテルニューねむろ', 20400), st('nemuro', 'ホテルニューねむろ（连住）', 20600), st('kushiro', 'ホテルクラウンヒルズ釧路', 18332),
+    ]),
+  },
+  {
+    id: 'L9', name: '未知旅途', badge: '羅臼＋帯広', dates: DATES, len: LEN,
+    pitch: 'L5 和 L6 合起来：1/5 绕羅臼、知床东岸，1/7 住帯広，最后一天看ジュエリーアイス再回新千岁。',
+    fly: FLY, car: NIPPON_P, cost: { ...BASE_P }, notesPlan: CAR_NOTE + ' 1/5 绕羅臼、1/7 住帯広，油费、高速费按 L1 估。',
+    days: (s => swapDays(cwDays(s, { abashiri: true }), { 5: dayRausu(s), 7: dayObihiro7(s), 8: dayObihiro8() }))([
+      st('nayoro', 'ホテルマイステイズ名寄', 17044), st('wakkanai', 'ドーミーイン稚内（大浴场）', 22124), st('wakkanai', 'ドーミーイン稚内（连住）', 21138),
+      st('abashiri', '網走ロイヤルホテル（1/3 的价没查，按 1/4 估）', 22550, false, true), st('abashiri', '網走ロイヤルホテル（连住）', 22550),
+      st('nemuro', 'ホテルニューねむろ', 20400), st('nemuro', 'ホテルニューねむろ（连住）', 20600), st('obihiro', 'ドーミーイン帯広（モール温泉；1/7 的价没查，按 12/31 的价估）', 19778, true, true),
     ]),
   },
 ];
