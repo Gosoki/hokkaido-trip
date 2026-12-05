@@ -351,6 +351,9 @@ footer { font-size: 12.5px; color: var(--muted); }
 .leaflet-tooltip.famous-label { padding: 0 5px; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: #1f2937; background: rgba(255, 255, 255, .88); border: 1px solid rgba(0, 0, 0, .15); border-radius: 4px; box-shadow: none; }
 .leaflet-tooltip.famous-label::before { display: none; }
 /* SPOTS-CSS-END */
+.trap { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; background: #f59e0b; color: #1c1917; font-size: 13px; font-weight: 700; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.trap-cost { color: #b45309; }
+.trap-table td:first-child { white-space: nowrap; }
 </style>
 
 <nav class="toc" aria-label="章节索引">
@@ -363,7 +366,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     <div class="card mapbox">
       <div id="map" role="region" aria-label="北海道路线地图"></div>
       <div class="daykey" id="daykey"></div>
-      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><span>景点边框：实线 = 顺路（离路线 2 km 内），虚线 = 稍绕路（15 km 内），变淡 = 离路线远</span><span>旁边写着名字的是特别有名的地方，不管勾没勾评分都显示</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span><label class="wild-pick"><input type="checkbox">只看野汤 ♨</label></div>
+      <div class="map-note"><span>红色圆角 = 过夜地，数字是第几晚</span><span>橙色 ⚠ = 容易开错、绕回来很费时间的路口，点开看怎么走（详见「备案、分工、营业」）</span><span>线是实际道路（OSRM 算的，个别段可能和行程略有出入）</span><span>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图</span><span>景点边框：实线 = 顺路（离路线 2 km 内），虚线 = 稍绕路（15 km 内），变淡 = 离路线远</span><span>旁边写着名字的是特别有名的地方，不管勾没勾评分都显示</span><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span><label class="wild-pick"><input type="checkbox">只看野汤 ♨</label></div>
     </div>
     <div class="detail-grid">
       <div id="days"></div>
@@ -508,6 +511,22 @@ footer { font-size: 12.5px; color: var(--muted); }
   </section>
 
   <section class="tips" id="sec-tips">
+    <div class="card">
+      <h3>容易开错的地方（地图上的 ⚠）</h3>
+      <p>冬天封路的路段，导航多半不知道。出发前把下面这些地方设成经由点，到了路口看清方向牌再拐。</p>
+      <table class="trap-table">
+        <thead><tr><th scope="col">地方</th><th scope="col">怎么走</th><th scope="col">走错的代价</th></tr></thead>
+        <tbody>
+          <tr><td>知床峠（国道 334 号）<br><small>1/4～1/5 的 T1；1/5 绕羅臼的 L6、L7</small></td><td>冬天（约 11 月上旬～4 月下旬）封路，但导航常把羅臼↔ウトロ、羅臼↔斜里算成翻知床峠。羅臼进出只走南边的国道 335 号（標津方向），看到「知床峠」的牌子就是走反了</td><td>开到封路门才发现，掉头回来再绕標津，多 1.5～2 小时</td></tr>
+          <tr><td>斜里市区的三岔：国道 334／244／391<br><small>1/4 的 T0、T1、T3；1/5 走根北峠的 L 系列</small></td><td>去根北峠走国道 244 号（往東南、標津方向）；去野上峠、川湯走国道 391 号（往西南、清里方向）；国道 334 号往东是去ウトロ，冬天到头是死路（只有去天に続く道、オシンコシン时才走它）</td><td>误上国道 334 号往ウトロ，发现时已开出 20～40 km，来回 1～1.5 小时</td></tr>
+          <tr><td>根北峠（国道 244 号）<br><small>1/5 的 L 系列；T1、T3 的大雪版</small></td><td>导航可能抄近路走古多糠幹線林道等林道，冬天不除雪。把「根北峠」设成经由点，全程只走国道 244 号</td><td>林道进去走不通，退回来要 1 小时以上，还可能陷车</td></tr>
+          <tr><td>摩周湖第三展望台（道道 52 号）<br><small>1/5 的 T0、T3；1/4 的 T1</small></td><td>道道 52 号从川湯、硫黄山一侧经第三展望台到第一展望台这段冬天封路。导航目的地设「摩周湖第一展望台」时常会走这条，要先往南到弟子屈，再从弟子屈上山</td><td>开到封路门掉头，再绕弟子屈，多约 30～40 分钟</td></tr>
+          <tr><td>豊頃：国道 38 号和 336 号分岔<br><small>1/7 根室→帯広（T 系列、L5、L7）</small></td><td>去大津（ジュエリーアイス）要在这里离开国道 38 号，走国道 336 号往南沿十勝川到河口；继续走国道 38 号就直接往帯広去了。另外在釧路导航「帯広」会推荐道東道，要先把目的地设成「大津海岸」</td><td>错过要从帯広方向回头约 15 km，傍晚很可能就赶不上日落</td></tr>
+          <tr><td>音更帯広IC（道東道）<br><small>1/8 帯広→新千岁（T 系列、L5、L7）</small></td><td>上道東道选「札幌・トマム方面」（往西）。反方向是往本別、釧路</td><td>下一个出口离得远，来回约 50 km、40 分钟以上</td></tr>
+          <tr><td>新千歳空港IC（道央道）<br><small>12/31 新千岁→名寄</small></td><td>上道央道选「札幌・旭川方面」（往北）。反方向是往苫小牧</td><td>到下一个出口再掉头，多约 30 分钟，本来就紧的天黑前路程更晚</td></tr>
+        </tbody>
+      </table>
+    </div>
     <div class="card">
       <h3>天气不好的备案</h3>
       <ul>
@@ -1597,6 +1616,11 @@ planCtl.addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
 const placeLayer = L.layerGroup().addTo(map);
 const spotLayer = L.layerGroup().addTo(map);
+/* 容易开错、绕回来很费时间的路口：地图上的 ⚠ */
+const TRAPS = [[44.0547,145.1051,"知床峠（国道 334 号）","1/4～1/5 的 T1；1/5 绕羅臼的 L6、L7","冬天（约 11 月上旬～4 月下旬）封路，但导航常把羅臼↔ウトロ、羅臼↔斜里算成翻知床峠。羅臼进出只走南边的国道 335 号（標津方向），看到「知床峠」的牌子就是走反了","开到封路门才发现，掉头回来再绕標津，多 1.5～2 小时"],[43.9007,144.66,"斜里市区的三岔：国道 334／244／391","1/4 的 T0、T1、T3；1/5 走根北峠的 L 系列","去根北峠走国道 244 号（往東南、標津方向）；去野上峠、川湯走国道 391 号（往西南、清里方向）；国道 334 号往东是去ウトロ，冬天到头是死路（只有去天に続く道、オシンコシン时才走它）","误上国道 334 号往ウトロ，发现时已开出 20～40 km，来回 1～1.5 小时"],[43.763,144.7964,"根北峠（国道 244 号）","1/5 的 L 系列；T1、T3 的大雪版","导航可能抄近路走古多糠幹線林道等林道，冬天不除雪。把「根北峠」设成经由点，全程只走国道 244 号","林道进去走不通，退回来要 1 小时以上，还可能陷车"],[43.5833,144.5038,"摩周湖第三展望台（道道 52 号）","1/5 的 T0、T3；1/4 的 T1","道道 52 号从川湯、硫黄山一侧经第三展望台到第一展望台这段冬天封路。导航目的地设「摩周湖第一展望台」时常会走这条，要先往南到弟子屈，再从弟子屈上山","开到封路门掉头，再绕弟子屈，多约 30～40 分钟"],[42.7712,143.6162,"豊頃：国道 38 号和 336 号分岔","1/7 根室→帯広（T 系列、L5、L7）","去大津（ジュエリーアイス）要在这里离开国道 38 号，走国道 336 号往南沿十勝川到河口；继续走国道 38 号就直接往帯広去了。另外在釧路导航「帯広」会推荐道東道，要先把目的地设成「大津海岸」","错过要从帯広方向回头约 15 km，傍晚很可能就赶不上日落"],[42.9806,143.1746,"音更帯広IC（道東道）","1/8 帯広→新千岁（T 系列、L5、L7）","上道東道选「札幌・トマム方面」（往西）。反方向是往本別、釧路","下一个出口离得远，来回约 50 km、40 分钟以上"],[42.7798,141.6272,"新千歳空港IC（道央道）","12/31 新千岁→名寄","上道央道选「札幌・旭川方面」（往北）。反方向是往苫小牧","到下一个出口再掉头，多约 30 分钟，本来就紧的天黑前路程更晚"]];
+const trapLayer = L.layerGroup().addTo(map);
+TRAPS.forEach(([lat, lon, name, days, how, cost]) => trapLayer.addLayer(L.marker([lat, lon], { icon: L.divIcon({ className: 'pin-wrap', html: '<div class="trap">⚠</div>', iconSize: [22, 22], iconAnchor: [11, 11] }), zIndexOffset: 400 })
+  .bindPopup(`<b>⚠ ${name}</b><br><small>${days}</small><p>${how}</p><p class="trap-cost">走错了：${cost}</p>`, { maxWidth: 280 })));
 let curPlan = null, curDay = 0, lines = [];
 
 function routeLine(d) {
