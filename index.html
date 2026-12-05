@@ -353,12 +353,13 @@ footer { font-size: 12.5px; color: var(--muted); }
 /* SPOTS-CSS-END */
 .trap { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; background: #f59e0b; color: #1c1917; font-size: 13px; font-weight: 700; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 .trap-cost { color: #b45309; }
-.trap-table td:first-child { white-space: nowrap; }
+.tips .wide { grid-column: 1 / -1; }
+.trap-table td { vertical-align: top; font-size: 13.5px; }
 </style>
 
 <nav class="toc" aria-label="章节索引">
   <div class="toc-title">目录</div>
-  <ol><li><a href="#sec-detail">地图和逐日行程</a></li><li><a href="#sec-top">概要</a></li><li><a href="#plans">选择版本</a></li><li><a href="#sec-cost">每人花费</a></li><li><a href="#sec-spots">景点</a></li><li><a href="#sec-price">查到的价格</a></li><li><a href="#sec-snow">雪路车速对照</a></li><li><a href="#sec-why">为什么这样安排</a></li><li><a href="#sec-tips">备案、分工、营业</a></li></ol>
+  <ol><li><a href="#sec-detail">地图和逐日行程</a></li><li><a href="#sec-top">概要</a></li><li><a href="#plans">选择版本</a></li><li><a href="#sec-cost">每人花费</a></li><li><a href="#sec-spots">景点</a></li><li><a href="#sec-price">查到的价格</a></li><li><a href="#sec-snow">雪路车速对照</a></li><li><a href="#sec-why">为什么这样安排</a></li><li><a href="#sec-links">常用网站</a></li><li><a href="#sec-tips">备案、分工、营业</a></li></ol>
 </nav>
 
 <div class="wrap">
@@ -511,8 +512,43 @@ footer { font-size: 12.5px; color: var(--muted); }
     </dl>
   </section>
 
-  <section class="tips" id="sec-tips">
+  <section class="card" id="sec-links" aria-labelledby="links-h">
+    <h2 id="links-h">常用网站和电话</h2>
+    <p class="muted" style="margin:4px 0 10px;font-size:13px">紧急电话：报警 110，火灾、急救 119，道路上有危险（落石、路面坏了等）打道路緊急ダイヤル #9910。</p>
+    <div class="tips">
     <div class="card">
+      <h3>路况、封路（每天出发前看）</h3>
+      <ul>
+        <li><a href="https://www.road-info-prvs.mlit.go.jp/roadinfo/content.php?mode=pc&amp;lang=jp&amp;area=00&amp;page=10&amp;table=0&amp;zoom=9&amp;legned=1&amp;ido=43.07098307&amp;keido=141.3518977" target="_blank" rel="noopener">国交省 道路情報提供システム</a>：地图上看国道、道道哪里封路、哪里限行，包括知床峠、道道 52 号这种冬季封路；北海道开发局的道路信息也跳到这里</li>
+        <li><a href="https://northern-road.ceri.go.jp/navi/" target="_blank" rel="noopener">北の道ナビ</a>：输入出发地和目的地，看沿途的封路、峠的路况和摄像头</li>
+        <li><a href="https://northern-road.jp/navi/touge/fubuki.htm" target="_blank" rel="noopener">吹雪の視界情報（北の道ナビ）</a>：各地吹雪时能看多远，オロロンライン、国道 238 号、根北峠出发前看一眼</li>
+        <li><a href="https://www.drivetraffic.jp/" target="_blank" rel="noopener">ドラとら（NEXCO 東日本）</a>：道央道、道東道的封路和堵车；1/8 回千歳前必看</li>
+        <li><a href="https://www.jartic.or.jp/" target="_blank" rel="noopener">JARTIC 日本道路交通情報センター</a>：全国路况；北海道的电话 050-3369-6601</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>天气</h3>
+      <ul>
+        <li><a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener">気象庁 警報・注意報</a>：暴风雪警报、大雪警报；出了警报就按 30 km/h 那栏走或者别出门</li>
+        <li><a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener">気象庁 天気予報</a>：一周天气，选北海道各地</li>
+        <li><a href="https://tenki.jp/forecast/1/" target="_blank" rel="noopener">tenki.jp 北海道</a>：按市町村看每小时的雪和风，比气象厅细</li>
+        <li><a href="https://eco.mtk.nao.ac.jp/koyomi/" target="_blank" rel="noopener">国立天文台 暦計算室</a>：各地的日出、日落时间</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>机场、租车、路上</h3>
+      <ul>
+        <li><a href="https://www.hokkaido-airports.com/ja/new-chitose/" target="_blank" rel="noopener">新千歳空港</a>：航班到达、出发；雪天常延误，1/8 起飞前看航空公司 App 更准</li>
+        <li><a href="https://www.nipponrentacar.co.jp/" target="_blank" rel="noopener">ニッポンレンタカー</a>：订单确认、营业所电话；还车时间是 1/8 18:30</li>
+        <li><a href="https://www.hokkaido-michinoeki.jp/" target="_blank" rel="noopener">北海道 道の駅</a>：路上休息、厕所、吃饭；正月营业时间各站不同</li>
+        <li><a href="https://jaf.or.jp/" target="_blank" rel="noopener">JAF</a>：陷车、没电、爆胎叫救援：电话 #8139（非会员也能叫，要收费）</li>
+      </ul>
+    </div>
+    </div>
+  </section>
+
+  <section class="tips" id="sec-tips">
+    <div class="card wide">
       <h3>容易开错的地方（地图上的 ⚠）</h3>
       <p>冬天封路的路段，导航多半不知道。出发前把下面这些地方设成经由点，到了路口看清方向牌再拐。</p>
       <table class="trap-table">
@@ -535,7 +571,7 @@ footer { font-size: 12.5px; color: var(--muted); }
         <li>国道 238 号（稚内～紋別）以前因暴风雪封过路（2024 年 1 月猿払～稚内）：封了就在稚内或紋別多住一晚，后面的逛日改成开车日</li>
         <li>根北峠（国道 244 号）常因吹雪封路：改走斜里↔国道 391 号↔弟子屈↔中標津，多约 1 小时</li>
         <li>道東道封路：走国道 274 号（日勝峠）或 38 号（狩勝峠）一般道，都要翻山，多 1～2 小时。最后一天航班是 21:45，留得出这个余量</li>
-        <li>住宿都订能免费取消的；每天早上看道路信息 road-info-prvs.mlit.go.jp</li>
+        <li>住宿都订能免费取消的；每天早上看道路信息（见「常用网站」）</li>
       </ul>
     </div>
     <div class="card">
