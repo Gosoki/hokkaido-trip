@@ -1147,7 +1147,7 @@ const DATES = '12/31（四）～1/8（五）', LEN = '9 天 8 晚';
 
 const PLANS = [
   {
-    id: 'L1', name: '顺时针 · 标准', star: true, dates: DATES, len: LEN,
+    id: 'L1', name: '顺时针 · 标准', dates: DATES, len: LEN,
     pitch: '先北后东。第一天直接开到名寄跨年、元旦在名寄看初日の出（可选）→ 过音威子府走道道 119 号直出日本海，沿海到稚内 → 宗谷岬 → 紋別（GIZA）→ 網走 → 根室 2 晚 → 釧路 → 最后一天看丹顶鹤，经帯広回新千岁。',
     fly: FLY, car: NIPPON_P, cost: { ...BASE_P }, notesPlan: CAR_NOTE,
     days: cwDays([
@@ -1228,7 +1228,7 @@ const PLANS = [
     ]),
   },
   {
-    id: 'T0', name: '未知旅途', badge: '摩周＋野付', dates: DATES, len: LEN,
+    id: 'T0', name: '未知旅途', star: true, badge: '摩周＋野付', dates: DATES, len: LEN,
     pitch: '網走只住 1 晚：1/2 在稚内市区逛室内，1/3 去網走路上在宗谷岬打卡；1/4 看完網走监狱往东去天に続く道，翻野上峠，下午两点多就到川湯温泉；1/5 早上硫黄山、砂湯，再去摩周湖、野付半島，傍晚到根室，根室住两晚；1/7 沿海边开到帯広住，傍晚在大津看ジュエリーアイス，最后一天不用早起。',
     fly: FLY, car: NIPPON_P, cost: { ...BASE_P }, notesPlan: CAR_NOTE + ' 1/4 住川湯温泉：价没查，按 1 泊 2 食每人约 12,000 估（4 人 48,000），含晚饭和早饭。1/7 住帯広，油费、高速费按 L1 估。',
     days: (s => swapDays(cwDays(s, { abashiri: true }), { 2: dayWakkanaiT(s[2]), 3: dayAbashiri3T(s[3]), 4: dayKawayu4T0(s), 5: dayKawayu5T0(s), 7: dayObihiro7(s), 8: dayObihiro8() }))([
