@@ -298,8 +298,9 @@ header p { margin: 0; color: var(--muted); }
 .stops li:last-child::before { display: none; }
 .stops li::after { content: ''; position: absolute; left: 50px; top: 7px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: var(--dc); }
 .stops li.opt::after { background: var(--surface); border: 2px solid var(--muted); }
-.stops li.opt > .x, .stops li.past > * { color: var(--muted); }
+.stops li.opt > .x { color: var(--muted); }
 .stops li.cur { background: var(--accent-soft); border-radius: 8px; box-shadow: 0 0 0 6px var(--accent-soft); margin-bottom: 11px; padding-bottom: 0; }
+.stops li.cur .x::after { content: '🚩 按行程现在'; display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .stops .nv { align-self: start; margin-left: -14px; min-height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 4px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--link); text-decoration: none; background: var(--surface); }
 .stops .nv:hover { border-color: var(--link); }
 .day-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
@@ -513,8 +514,26 @@ footer { font-size: 12.5px; color: var(--muted); }
 #sheet .in > .noimg { color: var(--muted); font-size: 13px; }
 #sheet .spot-body .links a { padding: 10px 16px; font-size: 14.5px; }
 /* SPOTS-CSS-END */
-.loc-btn { all: unset; box-sizing: border-box; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; font-size: 20px; background: #fff; color: #1a73e8; border-radius: 4px; box-shadow: 0 1px 5px rgba(0, 0, 0, .4); }
-.loc-btn:focus-visible { outline: 2px solid var(--accent); }
+#pos { padding: 8px 6px 0; display: grid; gap: 4px; }
+#pos p { margin: 0; font-size: 13.5px; }
+#pos .btn[aria-pressed="true"] { border-color: #1a73e8; }
+.plan-pos { display: grid; justify-items: center; gap: 3px; }
+.plan-pos b { background: #14532d; color: #fff; font-size: 12px; line-height: 1.4; padding: 1px 8px; border-radius: 99px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.plan-pos i { width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; background: #22c55e; border: 3px solid #fff; box-shadow: 0 0 0 2px #14532d; }
+.me-pos { width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26, 115, 232, .45), 0 1px 5px rgba(0, 0, 0, .5); }
+.me-pos.old { background: #8a97a3; }
+.set-next { all: unset; cursor: pointer; display: inline-block; font-size: 13px; color: var(--link); text-decoration: underline; padding: 6px 0; }
+.set-next:focus-visible { outline: 2px solid var(--accent); }
+#debug { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 1002; width: min(620px, calc(100vw - 16px)); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; background: var(--surface); border: 2px dashed var(--accent); border-radius: 12px; font-size: 13px; box-shadow: 0 4px 16px rgba(0, 0, 0, .3); }
+#debug[hidden] { display: none; }
+#debug .r { display: flex; align-items: center; gap: 8px; }
+#debug b { white-space: nowrap; }
+#debug select { font: inherit; min-width: 0; width: 0; flex: 1; padding: 6px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+#debug input { flex: 1; min-width: 0; width: 0; accent-color: var(--accent); }
+#debug .btn { min-height: 34px; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+#debug output { min-width: 3.2em; text-align: right; font-weight: 700; }
+@media (max-width: 820px) { #debug { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } body.debugging { padding-bottom: 170px; } }
+body.debugging .toast { bottom: 190px; }
 .trap { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; background: #f59e0b; color: #1c1917; font-size: 13px; font-weight: 700; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 .trap-cost { color: var(--warn-ink); }
 .tips .wide { grid-column: 1 / -1; }
@@ -544,11 +563,13 @@ footer { font-size: 12.5px; color: var(--muted); }
       <div id="map" role="region" aria-label="北海道路线地图"></div>
       <div class="daykey" id="daykey"></div>
       <button class="btn" id="daygo" data-go="days" hidden></button>
+      <div id="pos"><div class="btns" id="pos-btn"></div><div id="pos-txt" aria-live="off"></div></div>
       <details class="map-legend"><summary>图例和筛选（景点评分、滑雪场、野汤）</summary>
         <div class="map-note">
           <div class="ctl"><label><input type="checkbox" id="spot-toggle" checked>显示景点 <i class="pin-key"></i>稳 <i class="pin-key luck"></i>看运气 <i class="pin-key skip"></i>不建议</label><label><input type="checkbox" id="ski-toggle">显示滑雪场 <i class="pin-key ski"></i></label><span class="score-pick"><b>评分</b><label><input type="checkbox" value="3" checked>★★★</label><label><input type="checkbox" value="2" checked>★★</label><label><input type="checkbox" value="1">★</label><label><input type="checkbox" value="0">可跳过</label></span><label class="wild-pick"><input type="checkbox">只看野汤 ♨</label></div>
           <ul>
             <li>🏨 = 已订酒店的实际位置，数字是第几晚，点开看地址和电话；没有 🏨 的红色圆角 = 还没订的过夜地</li>
+            <li>🚩 = 按时间表推算，现在该在的地方，只作参考；蓝点 = 你的 GPS 位置，点「显示我的位置」才有，只在你手机上用，不会发出去</li>
             <li>橙色 ⚠ = 容易开错、绕回来很费时间的路口，点开看怎么走</li>
             <li>景点边框：实线 = 顺路（离路线 2 km 内），虚线 = 稍绕路（15 km 内），变淡 = 离路线远。看全程时只画 ★★★ 和特别有名的，放大或点某一天就都出来；名字挤在一起时会先藏掉一些，放大就出来</li>
             <li>点「第 N 天」或地图上的线看那一天；滚轮缩放要先点一下地图。路线是 OSRM 算的实际道路，个别段可能和行程略有出入</li>
@@ -775,7 +796,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     </div></details>
   </section>
 
-  <footer><span id="offline"></span>数据来源：Google Flights、Google Hotels、たびらいレンタカー，2026-12-04 查询；营业时间来自各设施网页和观光网站。距离和开车时间是按地图估的大约值，没有逐段核实。</footer>
+  <footer><span id="offline"></span>数据来源：Google Flights、Google Hotels、たびらいレンタカー，2026-12-04 查询；营业时间来自各设施网页和观光网站。距离和开车时间是按地图估的大约值，没有逐段核实。<button class="set-next" data-debug>调试（模拟时间和位置）</button></footer>
 </div>
 
 <nav class="dock" aria-label="常用操作">
@@ -785,6 +806,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   <button data-sheet="near"><span>⛽</span>附近</button>
   <button data-sheet="sos"><span>🆘</span>紧急</button>
 </nav>
+<div id="debug" role="group" aria-label="调试：模拟时间和位置" hidden></div>
 <dialog id="sheet" aria-label="操作面板"></dialog>
 
 <script src="lib/leaflet.js"></script>
@@ -1000,12 +1022,12 @@ const PACE = {
       ['9:15', '去阿寒IC（约 38 km）'], ['10:00', '阿寒国際ツルセンター（グルス）投食场看鹤，时间紧就跳过', 'opt'],
       ['10:30', '道東道 阿寒IC → 本別 → 音更帯広IC', 'pro'], ['12:40', '帯広午饭吃豚丼，六花亭本店买点心（跳过ツルセンター就早 30 分钟）'],
       ['13:40', '道東道 音更帯広IC → 千歳恵庭JCT。占冠～トマム一带是山区', 'pro'],
-      ['17:10', '到千歳，加满油，在千歳市区或机场吃晚饭'], ['18:30', '还车（起飞前 3 小时，有送迎）'], ['21:45', '新千岁起飞，23:30 到羽田']],
+      ['17:10', '到千歳，加满油，在千歳市区或机场吃晚饭', null, null, 'chitose'], ['18:30', '还车（起飞前 3 小时，有送迎）'], ['21:45', '新千岁起飞，23:30 到羽田']],
     slow: {
       km: '约 313 km，开车约 10.4 小时（30 km/h，不看丹顶鹤）',
       stops: [['6:00', '釧路出发（天还黑），直接上道東道 阿寒IC，丹顶鹤不去', 'pro'],
         ['9:00', '本別附近'], ['10:45', '帯広：便利店买午饭，不停太久'], ['12:00', '十勝清水IC，进山区（占冠～トマム）', 'pro'],
-        ['14:00', '占冠'], ['17:00', '到千歳，加油'], ['18:30', '还车'], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
+        ['14:00', '占冠', null, null, 'shimukappu'], ['17:00', '到千歳，加油', null, null, 'chitose'], ['18:30', '还车'], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
       notes: ['几乎没有余量。道東道这种天常封路，封了走国道 274 号（日勝峠）或 38 号（狩勝峠）会更慢，可能赶不上还车',
         '所以真遇上这种天，前一晚就改住帯広（见 1/7），这天只开约 200 km'] },
   },
@@ -1082,12 +1104,12 @@ const dayObihiro7K = s => ({ date: '1/7（四）', title: '开车日：釧路 �
 
 const dayObihiro8 = () => ({ date: '1/8（五）', title: '开车日：幸福駅 → 帯広 → 新千岁，飞回东京', km: '约 218 km，开车约 4.4 小时（50 km/h）',
   route: ['obihiro', 'kofuku', 'obihiro', '~tokachi', '~shimukappu', 'cts'],
-  stops: [["8:30","酒店早饭"],["9:15","退房出发，去幸福駅（约 22 km）","pro"],["9:45","幸福駅：木头站舍，贴满车票的小站，停 30 分钟",null,"kofuku"],["10:45","回帯広，六花亭本店买点心",null,"rokkatei"],["11:30","帯広午饭吃豚丼，留 1 小时"],["12:30","道東道 音更帯広IC → 千歳恵庭JCT（约 175 km），占冠～トマム一带是山区；中途 SA 休息一次","pro"],["16:30","到千歳，加满油，在千歳市区或机场吃晚饭"],["18:30","还车（起飞前 3 小时，有送迎）",null,"budget"],["21:45","新千岁起飞，23:30 到羽田"]],
+  stops: [["8:30","酒店早饭"],["9:15","退房出发，去幸福駅（约 22 km）","pro"],["9:45","幸福駅：木头站舍，贴满车票的小站，停 30 分钟",null,"kofuku"],["10:45","回帯広，六花亭本店买点心",null,"rokkatei"],["11:30","帯広午饭吃豚丼，留 1 小时"],["12:30","道東道 音更帯広IC → 千歳恵庭JCT（约 175 km），占冠～トマム一带是山区；中途 SA 休息一次","pro"],['16:30', '到千歳，加满油，在千歳市区或机场吃晚饭', null, null, 'chitose'],["18:30","还车（起飞前 3 小时，有送迎）",null,"budget"],["21:45","新千岁起飞，23:30 到羽田"]],
   notes: ['ジュエリーアイス前一天傍晚在大津看过了，今天不用天没亮出发',
     '23:30 到羽田，电车可能只剩末班或没了，回家方式先查好（深夜巴士、出租车）', '新千岁冬天常因下雪延误，起飞前查航班状态'],
   slow: { km: '约 174 km，开车约 5.8 小时（30 km/h，直接回）',
     stops: [['8:00', '吃完早饭出发，ジュエリーアイス和幸福駅都不去', 'pro'], ['9:10', '道東道 十勝清水IC，进山区（占冠～トマム）', 'pro'],
-      ['11:00', '占冠'], ['13:50', '到千歳，午饭、加油'], ["18:30","还车",null,"budget"], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
+      ['11:00', '占冠', null, null, 'shimukappu'], ['13:50', '到千歳，午饭、加油', null, null, 'chitose'], ["18:30","还车",null,"budget"], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
     notes: ['住帯広的好处在这里：最后一天按 30 km/h 也有约 4 小时余量', '道東道封路就走国道 274 号（日勝峠）或 38 号（狩勝峠），还来得及'] },
   stay: null });
 
@@ -1200,13 +1222,13 @@ const dayAbashiri3T = s => ({ ...dayAbashiri3([, , , s]),
 /* ---------- T2：同 T0，1/8 回新千岁路上在トマム滑雪 ---------- */
 const dayTomamu8 = (breakfast = '酒店早饭') => ({ date: '1/8（五）', title: '开车日：帯広 → トマム滑雪 → 新千岁，飞回东京', km: '约 179 km，开车约 3.6 小时（50 km/h）',
   route: ['obihiro', '~tokachi', 'tomamu', '~shimukappu', 'cts'],
-  stops: [["8:00",breakfast],["8:45","退房出发，经十勝清水IC 上道東道，到トマムIC（约 66 km）","pro"],["10:00","到星野リゾート トマム：停车、买缆车券、租雪具和雪服（约 30 分钟）",null,"tomamu"],["10:30","滑雪，中午在山上或山脚吃饭"],["14:45","还雪具、换衣服"],["15:15","トマムIC → 道東道 → 千歳恵庭JCT（约 113 km），中途 SA 休息一次；占冠～トマム一带是山区，16:00 以后天黑","pro"],["17:45","到千歳，加满油，在千歳市区或机场吃晚饭"],["18:30","还车（起飞前 3 小时，有送迎）",null,"budget"],["21:45","新千岁起飞，23:30 到羽田"]],
+  stops: [["8:00",breakfast],["8:45","退房出发，经十勝清水IC 上道東道，到トマムIC（约 66 km）","pro"],["10:00","到星野リゾート トマム：停车、买缆车券、租雪具和雪服（约 30 分钟）",null,"tomamu"],["10:30","滑雪，中午在山上或山脚吃饭"],["14:45","还雪具、换衣服"],["15:15","トマムIC → 道東道 → 千歳恵庭JCT（约 113 km），中途 SA 休息一次；占冠～トマム一带是山区，16:00 以后天黑","pro"],['17:45', '到千歳，加满油，在千歳市区或机场吃晚饭', null, null, 'chitose'],["18:30","还车（起飞前 3 小时，有送迎）",null,"budget"],["21:45","新千岁起飞，23:30 到羽田"]],
   notes: ['滑雪的人要会开车的人留体力：滑完还要开 2 小时多，最后一段是天黑的山区高速，交给没滑或滑得少的人开',
     '六花亭本店不去了，六花亭的点心新千岁机场也能买；T0 的幸福駅放在前一天傍晚', 'トマム 12/31～1/8 应该在营业期内（12/1～4/5），年末年始的特别安排没查到；雪具、雪服可以只租一部分',
     '23:30 到羽田，电车可能只剩末班或没了，回家方式先查好（深夜巴士、出租车）'],
   slow: { km: '约 174 km，开车约 5.8 小时（30 km/h，不滑雪，直接回）',
     stops: [['8:00', '吃完早饭出发，トマム不停', 'pro'], ['9:10', '道東道 十勝清水IC，进山区（占冠～トマム）', 'pro'],
-      ['11:00', '占冠'], ['13:50', '到千歳，午饭、加油'], ["18:30","还车",null,"budget"], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
+      ['11:00', '占冠', null, null, 'shimukappu'], ['13:50', '到千歳，午饭、加油', null, null, 'chitose'], ["18:30","还车",null,"budget"], ['21:45', '新千岁起飞（雪天常延误，查航班状态）']],
     notes: ['30 km/h 的天山区高速随时可能封路，不滑雪，直接回千歳', '道東道封路就走国道 274 号（日勝峠）或 38 号（狩勝峠），还来得及'] },
   stay: null });
 
@@ -1967,32 +1989,32 @@ function tidyLabels() {
 let farView = null, oneDay = false; // 看全程时（缩放 8 以下）只画 ★★★ 和有名的景点；放大了、或者选了某一天就画全
 map.on('zoomend', updateFar);
 function updateFar() { const far = !oneDay && map.getZoom() < 8; if (far !== farView) { farView = far; if (spotPlan) renderSpots(spotLayer); } setTimeout(tidyLabels, 50); }
-const locCtl = L.control({ position: 'topleft' });
-locCtl.onAdd = () => { const b = L.DomUtil.create('button', 'loc-btn'); b.type = 'button'; b.textContent = '◎'; b.title = '我的位置'; b.setAttribute('aria-label', '在地图上显示我的位置'); L.DomEvent.disableClickPropagation(b);
-  b.onclick = () => map.locate({ setView: true, maxZoom: 11, enableHighAccuracy: true, timeout: 20000 }); return b; };
-locCtl.addTo(map);
-const meLayer = L.layerGroup().addTo(map);
-map.on('locationfound', e => { meLayer.clearLayers(); L.circle(e.latlng, { radius: e.accuracy, weight: 1, color: '#1a73e8', fillOpacity: .12 }).addTo(meLayer); L.circleMarker(e.latlng, { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(meLayer); });
-map.on('locationerror', () => toast('拿不到位置，看看浏览器有没有定位权限'));
+map.createPane('pos').style.zIndex = 670; // 我和行程的位置压在酒店标记上面
+const posLayer = L.layerGroup().addTo(map);
 new ResizeObserver(() => map.invalidateSize()).observe($('#map'));
 
 /* ---------- 日期 ---------- */
 const isoDate = d => { const [m, n] = d.date.match(/\d+/g); return `${m === '12' ? 2026 : 2027}-${m.padStart(2, '0')}-${n.padStart(2, '0')}`; };
-// 现在的日本时间。网址加 ?now=2027-01-03T11:00 可以预览旅行当天的样子
+// 现在的日本时间。调试时用模拟的（见「调试」那一段），网址加 ?now=2027-01-03T11:00 也可以
+let sim = null; // { iso, min, where, me }
+{ const q = new URLSearchParams(location.search).get('now')?.match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); if (q) sim = { iso: q[1], min: q[2] * 60 + +q[3], where: 'real' }; }
 const nowJST = () => {
-  const s = new URLSearchParams(location.search).get('now')?.replace('T', ' ') || new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  if (sim) return sim;
+  const s = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' });
   return { iso: s.slice(0, 10), min: +s.slice(11, 13) * 60 + +s.slice(14, 16) };
 };
 let today = nowJST().iso;
-const preview = new URLSearchParams(location.search).has('now'); // 预览时不往手机里存进度
 const daysTo = iso => Math.round((Date.parse(iso) - Date.parse(today)) / 864e5);
 const shortName = id => PLACES[id][0].split('（')[0];
 const endOf = d => shortName(d.stay ? d.stay[0] : 'cts');
 const booked = d => /已订/.test(d.stay[1]);
 const hotelOf = (plan, d) => d.stay && booked(d) ? plan.hotels?.[d.stay[0]] : null;
 const todayIdx = () => curPlan.days.findIndex(d => isoDate(d) === today); // 不在旅行期间是 -1
-const mem = {}; // 存不进手机时（无痕模式、预览）至少这一次打开有效
-const store = { get(k) { if (k in mem) return mem[k]; try { return preview && k !== 'wx2' ? null : localStorage.getItem(k); } catch { return null; } }, set(k, v) { mem[k] = v; if (preview) return; try { localStorage.setItem(k, v); } catch {} } };
+const mem = {}; // 存不进手机时（无痕模式）至少这一次打开有效；模拟时间时，下一站和大雪版也只记在这里
+const store = {
+  get(k) { if (k in mem) return mem[k]; if (sim && /^(next|pace)$/.test(k)) return null; try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { if (sim && /^(next|pace)$/.test(k)) { mem[k] = v; return; } try { localStorage.setItem(k, v); } catch { mem[k] = v; } },
+};
 const plain = s => s.replace(/<[^>]*>/g, '');
 const mapsLink = (to, text, cls = 'btn') => `<a class="${cls}" href="${navUrl(to)}" target="_blank" rel="noopener">${text}</a>`;
 const telLink = (n, text, cls = 'btn') => `<a class="${cls}" href="tel:${encodeURIComponent(n)}">${text}</a>`;
@@ -2014,7 +2036,7 @@ const movedStay = d => pace === 'slow' && d.slow?.stay || '';
 const paceSeg = () => `<div class="seg" role="group" aria-label="看哪一版">${[['main', '平常版 50 km/h'], ['slow', '大雪版 30 km/h']].map(([k, t]) => `<button data-pace-pick="${k}" aria-pressed="${pace === k}">${t}</button>`).join('')}</div>`;
 function setPace(p) {
   pace = p; store.set('pace', today + '|' + p);
-  renderDay(curPlan, curDay); renderNow();
+  renderDay(curPlan, curDay); renderNow(); renderPos();
   if ($('#sheet').hasAttribute('open') && $('#sheet .navlist')) sheetNav();
 }
 
@@ -2081,7 +2103,7 @@ function navPoint(plan, d, id) {
 // 某天要导航去的点，按时间表的顺序；大雪版有自己的一套
 const dayNav = (plan, i, p = pace) => paceOf(plan.days[i], p).stops.filter(s => s[3]).map(([time, text, tag, id]) => {
   const [name, to, code, tel, via] = navPoint(plan, plan.days[i], id);
-  return { time, name, to, code, tel, via, opt: tag === 'opt' };
+  return { time, name, to, code, tel, via, opt: tag === 'opt', pos: navPos(plan, plan.days[i], id) };
 });
 const navHref = n => navUrl(n.to, n.via);
 const mins = t => { const m = t.match(/^(\d+):(\d\d)$/); return m ? +m[1] * 60 + +m[2] : null; };
@@ -2091,7 +2113,7 @@ const WX_KEY = 'wx2', wx = {};
 const WMO = c => c === 0 ? ['☀️', '晴'] : c <= 2 ? ['🌤️', '少云'] : c === 3 ? ['☁️', '阴'] : c <= 48 ? ['🌫️', '雾'] : c <= 57 ? ['🌦️', '毛毛雨'] : c <= 67 ? ['🌧️', '雨'] : c <= 77 ? ['🌨️', '雪'] : c <= 82 ? ['🌧️', '阵雨'] : c <= 86 ? ['🌨️', '阵雪'] : ['⛈️', '雷雨'];
 let wxState = '正在查天气…', wxAt = 0;
 async function loadWeather() {
-  const show = () => { renderOverview(curPlan); renderDay(curPlan, curDay); renderNow(); };
+  const show = () => { renderOverview(curPlan); renderDay(curPlan, curDay); renderNow(); renderPos(); };
   const ago = () => { const n = Math.round((Date.now() - wxAt) / 36e5); return n < 1 ? '刚更新' : n < 48 ? `${n} 小时前的` : `${Math.round(n / 24)} 天前的`; };
   try { const hit = JSON.parse(store.get(WX_KEY)); if (hit) { Object.assign(wx, hit.wx); wxAt = hit.at; } } catch {}
   if (Date.now() - wxAt > 36e5) {
@@ -2154,22 +2176,20 @@ function renderTodo() {
 $('#todo').addEventListener('change', e => {
   e.target.checked ? done.add(e.target.value) : done.delete(e.target.value);
   store.set('todo-done', JSON.stringify([...done]));
-  renderTodo(); renderNow();
+  renderTodo(); renderNow(); renderPos();
   $(`#todo input[value="${e.target.value}"]`).focus();
 });
 
 /* ---------- 页首卡片：出发前倒计时，旅行中显示下一站 ---------- */
-// 下一站：默认按时间表推算，点过「到了」就以手动的为准（只当天有效）
+// 下一站：从当天第一站开始，只有点了「到了」或「换一站」才变，不跟着时间自己跳
 function nextStop() {
-  const i = todayIdx(), list = dayNav(curPlan, i).filter(n => !n.opt), [day, plan, to] = (store.get('next') || '').split('|');
-  if (day === today && plan === curPlan.id) {
-    if (to === 'END') return { list, k: list.length };
-    const k = list.findIndex(n => n.to === to);
-    if (k >= 0) return { list, k };
-  }
-  const k = list.findIndex(n => (mins(n.time) ?? 1440) > nowJST().min);
-  return { list, k: k < 0 ? list.length - 1 : k };
+  const [day, plan, to, time] = (store.get('next') || '').split('|'), ok = day === today && plan === curPlan.id;
+  const list = dayNav(curPlan, todayIdx()).filter(n => !n.opt || ok && n.to === to && n.time === time);
+  if (ok && to === 'END') return { list, k: list.length };
+  const same = ok ? [list.findIndex(n => n.to === to && n.time === time), list.findIndex(n => n.to === to), list.findIndex(n => (mins(n.time) ?? 1440) >= (mins(time) ?? 1440)), list.length - 1].find(k => k >= 0) : 0; // 换了大雪版时间会变：先按地点找，这版没有这站就接时间最近的下一站
+  return { list, k: same ?? 0 };
 }
+const setNext = n => { store.set('next', [today, curPlan.id, n?.to || 'END', n?.time || ''].join('|')); renderNow(); renderPos(); };
 function renderNow() {
   const i = todayIdx(), box = $('#now'), n = daysTo('2026-12-31');
   box.classList.toggle('trip', i >= 0);
@@ -2184,9 +2204,10 @@ function renderNow() {
   }
   const d = curPlan.days[i], w = dayWx(d), { list, k } = nextStop(), next = list[k], h = hotelOf(curPlan, d);
   box.innerHTML = `<div class="eyebrow">今天 · 第 ${i + 1} 天 · ${d.date} · ${pace === 'main' ? '平常版' : '大雪版'}${w ? `　${WMO(w.code)[0]} ${Math.round(w.lo)}～${Math.round(w.hi)}℃` : ''}</div>`
-    + (next ? `<div class="big">下一站 <b>${next.name}</b></div><p>时间表 ${next.time}${list.length - k > 1 ? `，后面还有 ${list.length - k - 1} 站` : '，今天最后一站'}</p>
-      <div class="btns"><a class="btn pri" href="${navHref(next)}" target="_blank" rel="noopener">🧭 导航过去</a><button class="btn" data-step-stop="1">到了，看下一站</button>${k ? '<button class="btn" data-step-stop="-1" aria-label="退回上一站">‹ 退回</button>' : ''}</div>`
+    + (next ? `<div class="big">下一站 <b>${next.name}</b></div><p>时间表上是 ${next.time}${list.length - k > 1 ? `，后面还有 ${list.length - k - 1} 站` : '，今天最后一站'}</p>
+      <div class="btns"><a class="btn pri" href="${navHref(next)}" target="_blank" rel="noopener">🧭 导航过去</a><button class="btn" data-step-stop="1">到了，看下一站</button><button class="btn" data-sheet="nav">换一站</button>${k ? '<button class="btn" data-step-stop="-1" aria-label="退回上一站">‹ 退回</button>' : ''}</div>`
       : `<div class="big">今天的站都到了</div><div class="btns"><button class="btn" data-step-stop="-1">‹ 退回上一站</button></div>`)
+    + '<p class="muted" id="now-plan"></p>'
     + (w?.level && pace === 'main' ? `<p><span class="pill ${w.level}">预报${w.gust.gust >= 15 ? '风大' : '雪多'}</span> 出门前先查封路，难走就换大雪版。</p><div class="btns"><button class="btn" data-pace-pick="slow">换成大雪版</button></div>` : '')
     + (pace === 'slow' ? '<div class="btns"><button class="btn" data-pace-pick="main">换回平常版</button></div>' : '')
     + deadline(curPlan, d, true)
@@ -2198,6 +2219,169 @@ function deadline(plan, d, home) {
   if (isoDate(d) < today) return '';
   return list.length ? `<p class="alt" style="margin:0"><b>${home ? '今晚' : md} 23:59 前要定</b>：${list.map(x => { const w = dayWx(x); return `${endOf(x)}（${shortDate(x.date)} 住${w ? `，那天预报 ${WMO(w.code)[1]}，阵风 ${Math.round(w.gust.gust)} m/s` : ''}）`; }).join('、')}。过了就不能免费取消。</p>` : '';
 }
+
+/* ---------- 位置：按行程现在该在哪（🚩）、我在哪（蓝点，GPS） ---------- */
+// 导航点的坐标，只用来在地图上标位置、算直线距离；导航本身用 NAV 里的地名
+const NAV_POS = {
+  budget: [42.79, 141.69], otoineppu: [44.72912, 142.25767], horonobe: [45.02, 141.85], enbetsu: [44.71425, 141.79264], konpira: [44.5628, 141.7735], teshio: [44.88471, 141.74825],
+  otonrui: [44.97602, 141.69811], noshappu: [45.44868, 141.64321], wakkanaist: [45.41662, 141.6772], dome: [45.42022, 141.68044], fukukou: [45.40865, 141.67664], soya: [45.52289, 141.9366],
+  kuccharo: [45.13, 142.33], esashi: [44.94, 142.58], monbetsu: [44.32835, 143.37504], kangoku: [43.99677, 144.2296], ryuhyokan: [44.00008, 144.23944], kitahama: [43.9564, 144.35504],
+  tennimichi: [43.9064, 144.78555], koshimizu: [43.9385, 144.448], oshinkoshin: [44.0381, 144.93537], iozan: [43.61799, 144.4432], sunayu: [43.62389, 144.35956], kawayu: [43.63776, 144.43538],
+  mashueki: [43.48725, 144.46384], mashu: [43.557, 144.50742], mashuV: [43.557, 144.50742], nakashibetsu: [43.55514, 144.97145], kaiyodai: [43.61389, 144.87017], shibetsu: [43.6593, 145.11517],
+  rausu: [44.01739, 145.19208], kumanoyu: [44.03195, 145.15542], notsuke: [43.58998, 145.3352], notsukeV: [43.58998, 145.3352], nosappu: [43.38528, 145.81694], notsukamafu: [43.39046, 145.66902],
+  nemurost: [43.32692, 145.58271], swan44: [43.26175, 145.43847], akkeshi: [43.05766, 144.84363], washo: [42.98933, 144.37988], tancho: [43.05595, 144.19602], koitoi: [42.99045, 144.18956],
+  akanic: [43.08517, 144.12603], otofukeic: [42.98055, 143.17455], otsu: [42.68917, 143.65806], kofuku: [42.74525, 143.16178], rokkatei: [42.9195, 143.1995], tomamu: [43.07034, 142.61511],
+  chitose: [42.8283, 141.6522], shimukappu: [42.9795, 142.398], // 这两个只给推算位置用，不出现在导航里
+};
+const posName = id => NAV[id]?.[0] || { chitose: '千歳市区', shimukappu: '占冠' }[id];
+const stayPos = (plan, d) => { const h = hotelOf(plan, d), p = PLACES[d.stay[0]]; return h ? [h.lat, h.lon] : [p[2], p[1]]; };
+const navPos = (plan, d, id) => id === '@' ? stayPos(plan, d) : NAV_POS[id];
+const kmBetween = (a, b) => Math.hypot((a[0] - b[0]) * 110.6, (a[1] - b[1]) * 111.3 * Math.cos((a[0] + b[0]) / 2 * Math.PI / 180));
+const kmText = n => n < 1 ? '不到 1 km' : `约 ${Math.round(n)} km`;
+const hhmm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+
+// 点投到折线上：只在 from（已走里程）之后找，绕圈、原路返回的路线才不会投回前半段
+function onLine(line, cum, p, from) {
+  let best = { off: Infinity, at: from };
+  for (let k = 1; k < line.length; k++) {
+    if (cum[k] < from) continue;
+    const [a, b] = [line[k - 1], line[k]], kx = 111.3 * Math.cos(p[0] * Math.PI / 180), dx = (b[1] - a[1]) * kx, dy = (b[0] - a[0]) * 110.6;
+    const t = Math.max(0, Math.min(1, ((p[1] - a[1]) * kx * dx + (p[0] - a[0]) * 110.6 * dy) / (dx * dx + dy * dy || 1)));
+    const at = cum[k - 1] + t * (cum[k] - cum[k - 1]), off = kmBetween(p, [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+    if (at >= from && off < best.off - .3) best = { off, at };
+  }
+  return best;
+}
+const pointAt = (line, cum, at) => {
+  const k = Math.max(1, cum.findIndex(c => c >= at)), t = (at - cum[k - 1]) / (cum[k] - cum[k - 1] || 1), a = line[k - 1], b = line[k];
+  return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+};
+/* 按行程，第 i 天 min 分该在哪。停靠点取时间表里的到达时间，离开时间取它后面第一条开车的行，没有就看写了停多久；中间按里程匀速往前推。
+   平常版沿地图上的路线走；大雪版的路线没画在地图上，两站之间只取直线，是个大概 */
+function planAt(plan, i, min) {
+  const d = plan.days[i], v = paceOf(d), rows = v.stops.filter(s => s[2] !== 'opt');
+  const drive = s => s[2] === 'pro' || s[2] === 'new' || /→|出发|^去|^回|下山/.test(plain(s[1]));
+  const stops = [{ name: i ? `${endOf(plan.days[i - 1])}的酒店` : '新千岁机场', pos: i ? stayPos(plan, plan.days[i - 1]) : NAV_POS.budget, arr: -1, row: -1, stay: 0 }];
+  rows.forEach((s, k) => { // 标着「老手开/新手可开」又带导航的行是出发，不是到达
+    const id = s[3] || s[4], m = s[1].match(/[停留看] ?(?:约 )?(\d+) ?(分钟|小时)(?: (\d+) 分)?/);
+    if (id && s[2] !== 'pro' && s[2] !== 'new') stops.push({ name: id === '@' ? `${endOf(d)}的酒店` : posName(id), pos: navPos(plan, d, id), arr: mins(s[0]) ?? 18 * 60, row: k, stay: m ? (m[2] === '小时' ? +m[1] * 60 + +(m[3] || 0) : +m[1]) : 0 });
+  });
+  // 有几天时间表最后没写回酒店：18:00 以后就算在酒店（大雪版改住别处的那天除外）
+  if (d.stay && !movedStay(d) && !rows.some(s => s[3] === '@')) stops.push({ name: `${endOf(d)}的酒店`, pos: stayPos(plan, d), arr: Math.max(18 * 60, stops[stops.length - 1].arr + 30), row: rows.length, stay: 0 });
+  const line = routeLine(d), cum = [0]; for (let k = 1; k < line.length; k++) cum.push(cum[k - 1] + kmBetween(line[k - 1], line[k]));
+  let from = 0; stops.forEach(s => { s.on = onLine(line, cum, s.pos, from); if (s.on.off < 5) from = s.on.at; });
+  let k = 0; while (k + 1 < stops.length && stops[k + 1].arr <= min) k++;
+  const a = stops[k], b = stops[k + 1];
+  if (!b) return { pos: a.pos, text: a.name };
+  const along = pace === 'main' && a.on.off < 5 && b.on.off < 5 && b.on.at > a.on.at;
+  const dist = along ? b.on.at - a.on.at : kmBetween(a.pos, b.pos) * 1.25;
+  const row = rows.slice(a.row + 1, b.row).find(drive);
+  const dep = Math.min(b.arr - 1, Math.max(a.arr, row && mins(row[0]) != null ? mins(row[0]) : Math.max(a.arr + a.stay, b.arr - dist / ((pace === 'main' ? 50 : 30) * .7) * 60)));
+  if (min <= dep) return { pos: a.pos, text: a.name };
+  const t = (min - dep) / (b.arr - dep);
+  return { pos: along ? pointAt(line, cum, a.on.at + t * dist) : [a.pos[0] + t * (b.pos[0] - a.pos[0]), a.pos[1] + t * (b.pos[1] - a.pos[1])], text: `${a.name} → ${b.name} 的路上` };
+}
+const planNow = () => {
+  const i = todayIdx(), m = nowJST().min;
+  if (i < 0) return null;
+  if (!i && m < 705) return { text: '还没到北海道，11:45 到新千岁' }; // 在飞机上或在东京，不画标记
+  if (i === curPlan.days.length - 1 && m >= 1305) return { text: '已经起飞回东京' };
+  return planAt(curPlan, i, m);
+};
+
+// GPS：点了按钮才开，一直更新；页面切到后台就停，省电。位置只在这台手机上用，不会发出去
+let me = null, meWatch = null, meWait = false, meResume = false;
+const myPos = () => {
+  if (sim && sim.where !== 'real') { // 调试的假位置：跟着行程、比行程晚一小时，或者地图上点的
+    if (sim.where === 'click') return sim.me || null;
+    const i = todayIdx(); return i < 0 ? null : { pos: planAt(curPlan, i, Math.max(0, sim.min - (sim.where === 'late' ? 60 : 0))).pos };
+  }
+  return meWatch != null ? me : null;
+};
+const fakeMe = () => !!sim && sim.where !== 'real';
+function startMe(quiet) {
+  if (meWatch != null) return;
+  if (!navigator.geolocation) { if (!quiet) toast('这个浏览器不支持定位'); return; }
+  meWait = !quiet;
+  meWatch = navigator.geolocation.watchPosition(({ coords: c }) => {
+    me = { pos: [c.latitude, c.longitude], acc: c.accuracy, at: Date.now() };
+    if (meWait) { meWait = false; showMe(); }
+    renderPos();
+  }, e => { if (e.code === 1) { stopMe(); store.set('gps', ''); } if (!quiet) toast(e.code === 1 ? '没有定位权限，到浏览器设置里打开' : '暂时收不到定位，等一会儿或到窗外试试'); renderPos(); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+  renderPos();
+}
+function stopMe() { if (meWatch != null) navigator.geolocation.clearWatch(meWatch); meWatch = null; me = null; renderPos(); }
+// 地图移过去：旅行当天把我和行程的位置都放进来，平时只看我
+function showMe() {
+  const m = myPos(), p = planNow(); if (!m) return;
+  if (p?.pos) map.fitBounds([m.pos, p.pos], fitOpt({ maxZoom: 12 })); else map.setView(m.pos, Math.max(map.getZoom(), 10));
+}
+// 标记只建一次，之后只挪位置：GPS 每秒都在更新，重建的话打开的弹窗会被关掉、按钮会点不着
+let planMk = null, meMk = null, meRing = null;
+const setHtml = (el, html) => { if (el && el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } };
+function placeMk(mk, pos, html, size, anchor, popup) {
+  if (!pos) { if (mk) posLayer.removeLayer(mk); return null; }
+  const icon = L.divIcon({ className: 'pin-wrap', html, iconSize: size, iconAnchor: anchor });
+  if (!mk) return Object.assign(L.marker(pos, { pane: 'pos', icon }).bindPopup(popup).addTo(posLayer), { html });
+  mk.setLatLng(pos); mk.setPopupContent(popup);
+  if (mk.html !== html) { mk.setIcon(icon); mk.html = html; }
+  return mk;
+}
+function renderPos() {
+  const p = planNow(), m = myPos(), t = hhmm(nowJST().min), fake = fakeMe(), old = m?.at ? Math.floor((Date.now() - m.at) / 6e4) : 0;
+  planMk = placeMk(planMk, p?.pos, `<div class="plan-pos"><b>🚩 按行程 ${t}</b><i></i></div>`, [110, 40], [55, 35], `<b>按行程 ${t} 该在这里</b><br>${p?.text}<br><small>按时间表推算的，只作参考${pace === 'slow' ? '；大雪版两站之间只取直线' : ''}</small>`);
+  meMk = placeMk(meMk, m?.pos, `<div class="me-pos${old >= 2 ? ' old' : ''}"></div>`, [20, 20], [10, 10], fake ? '模拟的位置' : old >= 2 ? `${old} 分钟前的位置` : '我在这里');
+  if (meRing) { posLayer.removeLayer(meRing); meRing = null; }
+  if (m?.acc) meRing = L.circle(m.pos, { radius: m.acc, weight: 1, color: '#1a73e8', fillOpacity: .12, interactive: false }).addTo(posLayer);
+  const next = todayIdx() < 0 ? null : (({ list, k }) => list[k])(nextStop()), on = meWatch != null || fake;
+  setHtml($('#pos-btn'), `<button class="btn" data-me aria-pressed="${on}">📍 ${on ? '关掉我的位置' : '显示我的位置'}</button>${m ? '<button class="btn" data-me-show>移到我这里</button>' : ''}${p?.pos ? '<button class="btn" data-plan-show>🚩 行程该在哪</button>' : ''}`);
+  const far = [p?.pos && m ? `离行程位置${kmText(kmBetween(m.pos, p.pos))}` : '', next && m ? `离下一站「${next.name}」${kmText(kmBetween(m.pos, next.pos))}` : ''].filter(Boolean).join('，');
+  setHtml($('#pos-txt'), (p ? `<p>🚩 按行程 ${t}：<b>${p.text}</b></p>` : '')
+    + (m ? `<p>🔵 我（${fake ? '模拟' : old >= 2 ? `${old} 分钟前的位置` : `误差约 ${Math.round(m.acc)} 米`}）${far ? `：${far}（直线）` : ''}</p>` : fake ? `<p>${sim.where === 'click' ? '在地图上点一下，放你的位置' : '这天不在行程里，先在调试栏选一天'}</p>` : on ? '<p>正在取位置，第一次可能要十几秒…</p>' : ''));
+  setHtml($('#now-plan'), p ? `🚩 按行程 ${t}：${p.text}（参考）` : '');
+  markNow();
+}
+// 时间表里标出按行程现在进行到哪一行
+function markNow() {
+  document.querySelectorAll('.stops li.cur').forEach(x => x.classList.remove('cur'));
+  if (curDay !== todayIdx()) return;
+  const rows = [...document.querySelectorAll(`.day.${pace} .stops li[data-m]`)].filter(x => +x.dataset.m <= nowJST().min);
+  if (rows.length) rows[rows.length - 1].classList.add('cur');
+}
+
+/* ---------- 调试：模拟时间和位置。页脚的「调试」或网址加 ?debug 打开 ---------- */
+const readPace = () => store.get('pace') === today + '|slow' ? 'slow' : 'main';
+function clockChanged() { // 时间变了：换了一天就整页换到那天，同一天只挪位置
+  const iso = nowJST().iso;
+  if (iso === today) return renderPos();
+  today = iso; pace = readPace(); if (todayIdx() >= 0) curDay = todayIdx();
+  show(curPlan.id, true); if (todayIdx() >= 0) selectDay(curDay, true); else showAll();
+}
+let beforeSim = null;
+function setSim(change) {
+  if (change && !sim) { beforeSim = curDay; mem.next = store.get('next'); mem.pace = store.get('pace'); }
+  if (change) { sim = { ...nowJST(), where: 'real', ...sim, ...change }; clockChanged(); }
+  else if (sim) { // 退出：不管日期变没变都从头画一遍
+    sim = null; delete mem.next; delete mem.pace;
+    today = nowJST().iso; pace = readPace(); curDay = todayIdx() >= 0 ? todayIdx() : beforeSim ?? 0;
+    show(curPlan.id, true); if (todayIdx() >= 0) selectDay(curDay, true); else showAll();
+  }
+  renderDebug();
+}
+function renderDebug() {
+  const box = $('#debug'), n = nowJST();
+  document.body.classList.toggle('debugging', !box.hidden);
+  if (box.hidden) return;
+  if (!box.firstChild) box.innerHTML = `<div class="r"><b>调试</b><select data-sim="iso" aria-label="模拟哪天"></select><select data-sim="where" aria-label="模拟位置"><option value="real">真实 GPS</option><option value="plan">跟着行程</option><option value="late">晚 1 小时</option><option value="click">点地图放</option></select><button class="btn" data-sim-off>退出</button></div>
+    <div class="r"><button class="btn" data-sim-step="-15" aria-label="往前 15 分钟">−15</button><input type="range" data-sim="min" min="0" max="1439" step="5" aria-label="模拟时间"><button class="btn" data-sim-step="15" aria-label="往后 15 分钟">+15</button><output class="num"></output></div>`;
+  const days = curPlan.days.map(d => [isoDate(d), d.date]);
+  box.querySelector('[data-sim=iso]').innerHTML = (days.some(([v]) => v === n.iso) ? '' : `<option value="${n.iso}">${n.iso}</option>`) + days.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  box.querySelector('[data-sim=iso]').value = n.iso; box.querySelector('[data-sim=where]').value = sim?.where || 'real';
+  box.querySelector('[data-sim=min]').value = n.min; box.querySelector('output').textContent = hhmm(n.min) + (sim ? '' : ' 真实');
+}
+$('#debug').addEventListener('input', e => { const k = e.target.dataset.sim; if (k) { setSim({ [k]: k === 'min' ? +e.target.value : e.target.value }); } });
+map.on('click', e => { if (sim?.where === 'click') setSim({ me: { pos: [e.latlng.lat, e.latlng.lng] } }); });
+setInterval(() => { if (!document.hidden && !sim) clockChanged(); }, 60000);
 
 /* ---------- 弹出面板 ---------- */
 function openSheet(title, html) {
@@ -2216,7 +2400,7 @@ function sheetNav() {
   const main = list.filter(n => !n.opt), start = curDay ? navPoint(curPlan, curPlan.days[curDay - 1], '@')[1] : NAV.budget[1];
   const all = main.length > 1 && main.length <= 9 ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(start)}&waypoints=${encodeURIComponent(main.slice(0, -1).flatMap(n => n.via ? [n.via, n.to] : [n.to]).slice(0, 8).join('|'))}&destination=${encodeURIComponent(main[main.length - 1].to)}` : '';
   openSheet(`${d.date} 导航`, `${notToday('nav')}${paceSeg()}
-    <ul class="navlist">${list.map(n => `<li class="${cur && n.to === cur.to && n.time === cur.time ? 'next' : ''}"><span class="num">${n.time}</span><span><b>${n.name}${n.opt ? ' <span class="tag opt">可选</span>' : ''}</b>${n.code ? `<small>マップコード ${n.code}</small>` : ''}</span><a class="btn${cur && n.to === cur.to && n.time === cur.time ? ' pri' : ''}" href="${navHref(n)}" target="_blank" rel="noopener">导航</a></li>`).join('')}</ul>
+    <ul class="navlist">${list.map((n, k) => `<li class="${cur && n.to === cur.to && n.time === cur.time ? 'next' : ''}"><span class="num">${n.time}</span><span><b>${n.name}${n.opt ? ' <span class="tag opt">可选</span>' : ''}</b>${n.code ? `<small>マップコード ${n.code}</small>` : ''}${isToday && !(cur && n.to === cur.to && n.time === cur.time) ? `<button class="set-next" data-set-next="${k}">设为下一站</button>` : ''}</span><a class="btn${cur && n.to === cur.to && n.time === cur.time ? ' pri' : ''}" href="${navHref(n)}" target="_blank" rel="noopener">导航</a></li>`).join('')}</ul>
     ${all ? `<a class="btn" href="${all}" target="_blank" rel="noopener">在 Google 地图看这天的全程</a>` : ''}
     <p class="muted">从你现在的位置出发，一站一站点。地图上如果出现「冬季に閉鎖される道路」或「通行止め」，别按开始，照时间表写的路走。マップコード 是输到租车自带导航里用的。</p>`);
 }
@@ -2409,13 +2593,12 @@ function renderSummary(plan) {
 }
 
 function renderDay(plan, i) {
-  const d = plan.days[i], n = plan.days.length, isToday = isoDate(d) === today;
-  const stopsHtml = (list, p) => {
-    const passed = isToday ? list.map(s => mins(s[0])).map((m, k) => m != null && m <= nowJST().min ? k : -1).reduce((a, b) => Math.max(a, b), -1) : -2;
-    return list.map(([t, txt, tag, id], k) => {
+  const d = plan.days[i], n = plan.days.length;
+  const stopsHtml = list => {
+    return list.map(([t, txt, tag, id]) => {
       const tg = tag === 'pro' ? '<span class="tag pro">老手开</span>' : tag === 'new' ? '<span class="tag new">新手司机可开</span>' : tag === 'opt' ? '<span class="tag opt">可选</span>' : '';
       const pt = id && navPoint(plan, d, id);
-      return `<li class="${tag === 'opt' ? 'opt' : ''}${p === pace && k === passed ? ' cur' : k < passed && p === pace ? ' past' : ''}"><span class="t num">${t}</span><span class="x">${txt}${tg}</span>${pt ? `<a class="nv" href="${navUrl(pt[1], pt[4])}" target="_blank" rel="noopener" aria-label="导航到${pt[0]}">导航</a>` : ''}</li>`;
+      return `<li class="${tag === 'opt' ? 'opt' : ''}"${tag !== 'opt' && mins(t) != null ? ` data-m="${mins(t)}"` : ''}><span class="t num">${t}</span><span class="x">${txt}${tg}</span>${pt ? `<a class="nv" href="${navUrl(pt[1], pt[4])}" target="_blank" rel="noopener" aria-label="导航到${pt[0]}">导航</a>` : ''}</li>`;
     }).join('');
   };
   const notesHtml = list => list && list.length ? `<div class="note"><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
@@ -2423,7 +2606,7 @@ function renderDay(plan, i) {
   const card = (p, label) => { const v = paceOf(d, p); return `<article class="day ${p}" style="--dc:${dayColor(i)}">
       <div class="pace-tag">${label}</div>
       ${v.km ? `<div class="day-km">${v.km}</div>` : ''}
-      <ul class="stops">${stopsHtml(v.stops, p)}</ul>${notesHtml(v.notes)}</article>`; };
+      <ul class="stops">${stopsHtml(v.stops)}</ul>${notesHtml(v.notes)}</article>`; };
   const step = `<button data-step="-1" ${i === 0 ? 'disabled' : ''}>‹ 前一天</button>
       <span class="num">第 ${i + 1} / ${n} 天</span>
       <button data-step="1" ${i === n - 1 ? 'disabled' : ''}>后一天 ›</button>`;
@@ -2436,6 +2619,7 @@ function renderDay(plan, i) {
       ${card('slow', '大雪版：下雪、结冰、能见度差，按 30 km/h')}
     </div>
     <div class="day-nav" style="margin:12px 0 0">${step}</div>`;
+  markNow();
 }
 
 // 方案卡片上的路线缩略图：所有方案用同一个范围，方便对比哪几天不一样
@@ -2476,14 +2660,14 @@ function renderPlans(cur) {
   $('#legend').innerHTML = COST_KEYS.map(([k, n], i) => `<span><i style="background:${catColor(i)}"></i>${n}</span>`).join('');
 }
 
-function show(id) {
+function show(id, keepMap) {
   const plan = PLANS.find(p => p.id === id && !p.hidden) || PLANS.find(p => p.id === DEFAULT_PLAN);
   curPlan = plan;
   spotPlan = plan; updateDist();
-  renderPlans(plan.id); renderMap(plan); renderTraps(plan); renderSummary(plan); renderOverview(plan); renderNow();
+  renderPlans(plan.id); renderMap(plan); renderTraps(plan); renderSummary(plan); renderOverview(plan); renderNow(); renderPos();
   renderSpots(spotLayer); renderSpotLists(); // 景点按这个方案的路线重新标顺路/稍绕/远
   selectDay(Math.min(curDay, plan.days.length - 1), false);
-  showAll(); // 切方案时地图默认看全程，下面的逐日行程停在原来那天
+  if (!keepMap) showAll(); // 切方案时地图默认看全程，下面的逐日行程停在原来那天
 }
 const go = id => document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
 
@@ -2500,7 +2684,14 @@ document.addEventListener('click', e => {
   if (b = hit('[data-sheet]')) { if (b.closest('#now') && todayIdx() >= 0) selectDay(todayIdx(), false); SHEETS[b.dataset.sheet](); }
   if (hit('[data-close]') || e.target.id === 'sheet') closeSheet();
   if (b = hit('[data-go]')) { if (b.dataset.go === 'days' && todayIdx() >= 0 && b.closest('#now')) selectDay(todayIdx(), false); go(b.dataset.go); }
-  if (b = hit('[data-step-stop]')) { const { list, k } = nextStop(), n = Math.max(0, k + +b.dataset.stepStop); store.set('next', [today, curPlan.id, list[n]?.to || 'END'].join('|')); renderNow(); }
+  if (b = hit('[data-step-stop]')) { const { list, k } = nextStop(), n = Math.max(0, k + +b.dataset.stepStop); setNext(list[n]); }
+  if (b = hit('[data-set-next]')) { setNext(dayNav(curPlan, curDay)[+b.dataset.setNext]); closeSheet(); go('sec-top'); toast('下一站换好了'); }
+  if (hit('[data-me]')) { if (fakeMe()) setSim({ where: 'real', me: null }); else if (meWatch != null) { stopMe(); store.set('gps', ''); } else { store.set('gps', '1'); startMe(); } }
+  if (hit('[data-me-show]')) showMe();
+  if (hit('[data-plan-show]')) { const p = planNow(); if (p?.pos) map.setView(p.pos, Math.max(map.getZoom(), 9)); }
+  if (hit('[data-debug]')) { $('#debug').hidden = false; renderDebug(); }
+  if (hit('[data-sim-off]')) { $('#debug').hidden = true; setSim(null); }
+  if (b = hit('[data-sim-step]')) setSim({ min: Math.max(0, Math.min(1439, nowJST().min + +b.dataset.simStep)) });
   if (hit('[data-copy-day]')) copyText(dayText(curPlan, curDay));
   if (hit('[data-copy-hotel]')) { const h = hotelOf(curPlan, curPlan.days[curDay]); copyText([h.name, h.addr, h.tel].filter(Boolean).join('\n')); }
   if (hit('[data-locate]')) locate();
@@ -2523,12 +2714,16 @@ else if (todayIdx() >= 0) { // 旅行期间打开，直接停在今天
   selectDay(k, false); map.fitBounds(lines[k].line.getBounds(), fitOpt({ animate: false }));
 }
 loadWeather();
-// 过了一夜再切回来就换到今天（不刷新整页，没信号时刷新会丢）；同一天就更新下一站和天气
+// 过了一夜再切回来就换到今天（不刷新整页，没信号时刷新会丢）；切到后台时停掉 GPS
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  if (nowJST().iso !== today) { today = nowJST().iso; pace = 'main'; if (todayIdx() >= 0) curDay = todayIdx(); show(curPlan.id); } else renderNow();
-  if (Date.now() - wxAt > 36e5) loadWeather();
+  if (document.hidden) { meResume = meWatch != null; if (meResume) { navigator.geolocation.clearWatch(meWatch); meWatch = null; } return; }
+  if (me && Date.now() - me.at > 12e4) me = null; // 离开太久，旧位置不能当现在的
+  if (meResume) startMe(true);
+  clockChanged(); if (Date.now() - wxAt > 36e5) loadWeather();
 });
+// 上次开着定位、权限也还在，就接着显示
+if (store.get('gps')) navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') startMe(true); }).catch(() => {});
+if (new URLSearchParams(location.search).has('debug')) { $('#debug').hidden = false; renderDebug(); }
 // 离线：打开过一次以后，没信号也能看
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { $('#offline').textContent = '✓ 已存到这台设备，没信号也能打开。'; }).catch(() => {});
