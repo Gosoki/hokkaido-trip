@@ -1,0 +1,63 @@
+.pin-wrap { background: none; border: none; }
+.pin { position: relative; width: 22px; height: 22px; display: grid; place-items: center; cursor: pointer; }
+.pin::before { content: ''; position: absolute; inset: 3px; background: var(--pin); border: 2px solid #fff; border-radius: 3px; transform: rotate(45deg); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.pin.luck::before { background: #fff; border-color: var(--pin); }
+.pin.skip::before { background: var(--muted); opacity: .8; }
+.pin.ski::before { inset: 0 -1px 1px; transform: none; border: none; border-radius: 0; background: var(--ski); clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: none; }
+.pin span { position: relative; font-size: 9.5px; font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: 1; }
+.pin.luck span { color: var(--pin-ink); }
+.pin.ski span { top: 4px; font-size: 8.5px; }
+.pin:hover::before { filter: brightness(1.15); }
+.map-note label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.map-note .pin-key { display: inline-block; width: 9px; height: 9px; transform: rotate(45deg); border-radius: 1.5px; background: var(--pin); margin: 0 3px 0 2px; }
+.map-note .pin-key.luck { background: none; border: 2px solid var(--pin); box-sizing: border-box; }
+.map-note .pin-key.skip { background: var(--muted); opacity: .6; }
+.map-note .pin-key.ski { width: 0; height: 0; background: none; transform: none; border-radius: 0; border-left: 5.5px solid transparent; border-right: 5.5px solid transparent; border-bottom: 10px solid var(--ski); }
+.spot-popup .leaflet-popup-content-wrapper { padding: 0; overflow: hidden; border-radius: 12px; background: var(--surface); color: var(--fg); }
+.spot-popup .leaflet-popup-content { margin: 0; width: 280px !important; }
+.spot-popup .leaflet-popup-tip { background: var(--surface); }
+.spot-popup img, .spot-popup .noimg { width: 100%; height: 140px; object-fit: cover; display: block; background: var(--accent-soft); }
+.spot-popup .noimg { display: grid; place-items: center; font-size: 12.5px; color: var(--muted); }
+.spot-popup .spot-body { max-height: 260px; overflow: auto; }
+.spot-popup a.leaflet-popup-close-button { color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, .8); }
+.spot-body .num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border-radius: 6px; font-size: 11.5px; margin-right: 6px; background: var(--pin); color: #fff; vertical-align: 2px; }
+.spot-body .num.luck { background: none; border: 2px solid var(--pin); color: var(--pin-ink); }
+.spot-body .num.skip { background: var(--muted); }
+.spot-body .num.ski { background: var(--ski); }
+.spot-body .kind { font-size: 11.5px; color: var(--muted); letter-spacing: .06em; }
+.spots.skip .spot img { height: 110px; }
+.pin.top::after { content: ''; position: absolute; inset: -3px; border: 2px solid #e0a800; border-radius: 50%; box-shadow: 0 0 6px rgba(224, 168, 0, .7); pointer-events: none; }
+.stars { margin-left: 8px; letter-spacing: .05em; color: #d89b00; }
+.stars i { font-style: normal; color: var(--line); }
+.stars.s0 { color: var(--muted); font-size: 11px; }
+.score-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.score-pick label { cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+.score-pick b { font-weight: 600; }
+/* 离当前方案路线多远：顺路照常，稍绕路虚线边，远的变淡 */
+.pin.r-near::before { border-style: dashed; }
+.pin.r-far { opacity: .35; }
+.pin.r-far:hover { opacity: 1; }
+.spot-body .reach { font-size: 12px; margin: 2px 0 4px; }
+.spot-body .reach.on { color: var(--ok); }
+.spot-body .reach.near { color: var(--warn-ink); }
+.spot-body .reach.far { color: var(--muted); }
+.wild-pick { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; }
+.wild-tag { margin: 0 6px; padding: 0 5px; border-radius: 8px; background: #c2410c; color: #fff; font-size: .85em; }
+.pin .wm { font-style: normal; pointer-events: none; position: absolute; right: -9px; top: -11px; font-size: 13px; line-height: 1; color: #c2410c; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+.leaflet-tooltip.famous-label { padding: 0 5px; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: #1f2937; background: rgba(255, 255, 255, .88); border: 1px solid rgba(0, 0, 0, .15); border-radius: 4px; box-shadow: none; }
+.leaflet-tooltip.famous-label::before { display: none; }
+.spot-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.spot-find input[type="search"] { font: inherit; font-size: 14px; padding: 7px 14px; width: min(100%, 240px); box-sizing: border-box; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; }
+#spot-days { display: flex; flex-wrap: wrap; gap: 6px; }
+#spot-days button, .more { all: unset; box-sizing: border-box; cursor: pointer; font-size: 13px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
+#spot-days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+#spot-days button:hover, .more:hover { border-color: var(--accent); }
+#spot-days button:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.more { grid-column: 1 / -1; justify-self: center; padding: 9px 22px; color: var(--accent); font-weight: 700; }
+.spot-body .links a.go, .leaflet-container .spot-body .links a.go { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.spot-body .num:not(.luck):not(.skip):not(.ski), .pin:not(.luck):not(.skip):not(.ski) span { color: #1c1917; }
+#sheet .spot-body { padding: 0; font-size: 14.5px; }
+#sheet .spot-body h4 { display: none; }
+#sheet .in > img { width: 100%; max-height: 210px; object-fit: cover; border-radius: 10px; }
+#sheet .in > .noimg { color: var(--muted); font-size: 13px; }
+#sheet .spot-body .links a { padding: 10px 16px; font-size: 14.5px; }
