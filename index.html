@@ -796,7 +796,7 @@ body.debugging .toast { bottom: 190px; }
     </div></details>
   </section>
 
-  <footer><span id="offline"></span>数据来源：Google Flights、Google Hotels、たびらいレンタカー，2026-12-04 查询；营业时间来自各设施网页和观光网站。距离和开车时间是按地图估的大约值，没有逐段核实。<button class="set-next" data-debug>调试（模拟时间和位置）</button></footer>
+  <footer><span id="offline"></span>数据来源：Google Flights、Google Hotels、たびらいレンタカー，2026-12-04 查询；营业时间来自各设施网页和观光网站。距离和开车时间是按地图估的大约值，没有逐段核实。<button class="set-next" data-sheet="app">装成 APP · 离线地图</button> <button class="set-next" data-debug>调试（模拟时间和位置）</button></footer>
 </div>
 
 <nav class="dock" aria-label="常用操作">
@@ -2198,7 +2198,7 @@ function renderNow() {
     const left = todoLeft();
     box.innerHTML = (n > 0 ? `<div class="big">还有 <b class="num">${n}</b> 天出发</div>` : '<div class="big">这趟已经走完了</div>')
       + `<p>去 12/31 10:15 起飞，11:45 到新千岁　·　回 1/8 21:45 起飞，23:30 到羽田　·　租车和酒店已订　·　每人约 ${man(total(curPlan))} 万日元（不含机票、滑雪）</p>`
-      + (n > 0 && left ? `<div class="btns"><button class="btn pri" data-go="sec-todo">还有 ${left} 件事没办，去看看</button></div>` : '') + wechat;
+      + (n > 0 && left ? `<div class="btns"><button class="btn pri" data-go="sec-todo">还有 ${left} 件事没办，去看看</button></div>` : '') + `<div class="btns">${appBtn()}</div>` + wechat;
     return;
   }
   const d = curPlan.days[i], w = dayWx(d), { list, k } = nextStop(), next = list[k], h = hotelOf(curPlan, d);
@@ -2210,7 +2210,7 @@ function renderNow() {
     + (w?.level && pace === 'main' ? `<p><span class="pill ${w.level}">预报${w.gust.gust >= 15 ? '风大' : '雪多'}</span> 出门前先查封路，难走就换大雪版。</p><div class="btns"><button class="btn" data-pace-pick="slow">换成大雪版</button></div>` : '')
     + (pace === 'slow' ? '<div class="btns"><button class="btn" data-pace-pick="main">换回平常版</button></div>' : '')
     + deadline(curPlan, d, true)
-    + `<div class="btns"><button class="btn" data-go="days">今天的时间表</button>${h ? `<button class="btn" data-sheet="hotel">今晚酒店</button>` : ''}</div>` + wechat;
+    + `<div class="btns"><button class="btn" data-go="days">今天的时间表</button>${h ? `<button class="btn" data-sheet="hotel">今晚酒店</button>` : ''}${appBtn()}</div>` + wechat;
 }
 // 当天 23:59 是免费取消截止的酒店
 function deadline(plan, d, home) {
@@ -2436,7 +2436,58 @@ function locate() {
     hereAt = Date.now(); if ($('#here')) $('#here').innerHTML = here;
   }, () => { if ($('#here')) $('#here').innerHTML = '<p>没取到位置。看看浏览器有没有定位权限，或者打开 Google 地图看蓝点。</p>'; }, { enableHighAccuracy: true, timeout: 20000 });
 }
-const SHEETS = { nav: sheetNav, hotel: sheetHotel, near: sheetNear, sos: sheetSOS };
+/* ---------- 装成 APP、存离线地图 ---------- */
+let installEvt = null; // 安卓 Chrome 给的安装入口，有它才能一键安装
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if ($('#app-how')) sheetApp(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('装好了，以后从桌面图标打开'); });
+const isApp = () => matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
+const appBtn = () => isApp() && store.get('map-pack') === curPlan.id ? '' : `<button class="btn" data-sheet="app">${isApp() ? '📥 存好离线地图' : '📲 装成 APP · 省流量'}</button>`;
+// 沿途底图：6～10 级连同周围一圈，11 级只要路过的；和 sw.js 用同一个缓存，存过的不再下载
+const MAP_CACHE = 'hokkaido-map', TILE_KB = 31;
+function packUrls() {
+  const s = new Set();
+  for (let z = 6; z <= 11; z++) {
+    const n = 2 ** z, m = z < 11 ? 1 : 0, at = ([lat, lon]) => [(lon + 180) / 360 * n, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n];
+    curPlan.days.forEach(d => { const l = routeLine(d).map(at); l.forEach((a, i) => {
+      const q = l[i + 1] || a, k = Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) * 4) || 1;
+      for (let j = 0; j <= k; j++) for (let u = -m; u <= m; u++) for (let v = -m; v <= m; v++) s.add(`https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${Math.floor(a[0] + (q[0] - a[0]) * j / k) + u}/${Math.floor(a[1] + (q[1] - a[1]) * j / k) + v}.png`);
+    }); });
+  }
+  return [...s];
+}
+const packLeft = async () => { const c = await caches.open(MAP_CACHE), have = new Set((await c.keys()).map(q => q.url)); return packUrls().filter(u => !have.has(u)); };
+let packing = false;
+async function savePack() {
+  if (packing) return;
+  packing = true;
+  const plan = curPlan.id, say = t => { if ($('#pack')) $('#pack').textContent = t; };
+  try {
+    navigator.storage?.persist?.().catch(() => {});
+    const todo = await packLeft(), all = todo.length, c = await caches.open(MAP_CACHE);
+    let ok = 0, bad = 0;
+    const work = async () => { for (let u; u = todo.pop();) {
+      try { const res = await fetch(u); if (res.ok) await c.put(u, res); else if (res.status !== 404) throw 0; ok++; } catch { bad++; } // 404 是没有图的海面
+      say(`正在存 ${ok + bad} / ${all} 张，先别关页面…`);
+    } };
+    await Promise.all([work(), work(), work(), work()]);
+    if (bad) say(`有 ${bad} 张没存下来，网好的时候再点一次，只补没存的。`);
+    else { store.set('map-pack', plan); say('✓ 沿途地图都存好了，没信号也能看。'); renderNow(); renderPos(); }
+  } catch { say('这个浏览器存不了，换 Safari 或 Chrome 打开试试。'); }
+  packing = false;
+}
+function sheetApp() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const how = isApp() ? '<p>✓ 你现在就是从 APP 打开的。</p>'
+    : installEvt ? '<p>点一下就装到桌面，不用应用商店。</p><div class="btns"><button class="btn pri" data-install>📲 装到手机</button></div>'
+    : ios ? '<ol><li>用 <b>Safari</b> 打开这个页面</li><li>点<b>分享</b>按钮（方框加向上箭头；没看到就先点「⋯」）</li><li>往下找到<b>「添加到主屏幕」</b>，点「添加」</li><li>有网时<b>从桌面图标打开一次</b>，再在里面存离线地图（和 Safari 里存的不通用）</li></ol>'
+    : '<ol><li>用 <b>Chrome</b> 打开这个页面</li><li>点右上角 <b>⋮</b></li><li>点<b>「添加到主屏幕」</b>或「安装应用」</li></ol>';
+  openSheet('装成 APP · 省流量', `<h3 id="app-how">装到桌面</h3>${how}
+    <h3>存好离线地图</h3><p>把 ${curPlan.id} 沿途的地图先存进手机，路上看地图就不再花流量。<b>连 WiFi 时存</b>。</p>
+    <div class="btns"><button class="btn${isApp() ? ' pri' : ''}" data-pack>📥 存沿途地图</button></div><p class="muted" id="pack" role="status">${packing ? '正在存…' : ''}</p>
+    <h3>平时花多少流量</h3><p class="muted">行程没更新时，打开一次约 10 KB（查天气）；行程更新后第一次打开约 200 KB。没存过的地图和景点照片，看到哪里才下载哪里，看过的会留在手机里。</p>`);
+  if (!packing && window.caches) packLeft().then(l => { if ($('#pack') && !packing) $('#pack').textContent = l.length ? `还要下载约 ${Math.ceil(l.length * TILE_KB / 1024)} MB（${l.length} 张）` : '✓ 沿途地图都存好了，没信号也能看。'; }).catch(() => {});
+}
+const SHEETS = { nav: sheetNav, hotel: sheetHotel, near: sheetNear, sos: sheetSOS, app: sheetApp };
 // 发到群里的文字：这天的时间表、酒店、链接
 function dayText(plan, i) {
   const d = plan.days[i], v = paceOf(d), h = hotelOf(plan, d), w = dayWx(d);
@@ -2692,6 +2743,8 @@ document.addEventListener('click', e => {
   if (b = hit('[data-sim-step]')) setSim({ min: Math.max(0, Math.min(1439, nowJST().min + +b.dataset.simStep)) });
   if (hit('[data-copy-day]')) copyText(dayText(curPlan, curDay));
   if (hit('[data-copy-hotel]')) { const h = hotelOf(curPlan, curPlan.days[curDay]); copyText([h.name, h.addr, h.tel].filter(Boolean).join('\n')); }
+  if (hit('[data-install]') && installEvt) { installEvt.prompt(); installEvt = null; closeSheet(); } // 一个入口只能用一次
+  if (hit('[data-pack]')) savePack();
   if (hit('[data-locate]')) locate();
   if (b = hit('[data-copy-sos]')) copyText(`車が雪で動けません。助けてください。4人います。\n場所：${b.dataset.copySos}\nhttps://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.dataset.copySos)}`);
 });
