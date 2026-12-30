@@ -779,7 +779,7 @@ body.debugging .toast { bottom: 190px; }
     <div class="heat-wrap"><table class="fly-tbl num">
       <thead><tr><th>晚上</th><th>地点</th><th>最便宜</th><th>标准</th><th>有温泉的</th></tr></thead>
       <tbody>
-        <tr><th scope="row">12/31</th><td>名寄<br><small>T0 已订ホテルマイステイズ名寄 1 间（2 人）13,700（01654-8-8100）</small></td><td>ホテルマイステイズ名寄 17,044</td><td>同左</td><td>美し乃湯温泉 41,464</td></tr>
+        <tr><th scope="row">12/31</th><td>名寄<br><small>T0 已订ホテルマイステイズ名寄 1 间（2 人）13,700（01654-8-8100），另外 2 人的房也已订，按同价算，共 27,400</small></td><td>ホテルマイステイズ名寄 17,044</td><td>同左</td><td>美し乃湯温泉 41,464</td></tr>
         <tr><th scope="row">1/1</th><td>稚内<br><small>T0 已订ドーミーイン稚内，1/1～1/3 两晚共 46,000</small></td><td>casa hotel wakkanai 16,400</td><td>ドーミーイン稚内 22,124</td><td>同左（大浴场）</td></tr>
         <tr><th scope="row">1/2</th><td>稚内</td><td>casa hotel wakkanai 15,580</td><td>ドーミーイン稚内 21,138</td><td>同左</td></tr>
         <tr><th scope="row">1/3</th><td>網走（或紋別）<br><small>T0 已订東横INN オホーツク・網走駅前 22,400，含早饭（0152-45-1043）</small></td><td>網走：ビジネスホテル幸楽，价没查，按 1/4 的 13,960 估</td><td>紋別プリンスホテル 21,042</td><td>網走湖荘，价没查，按 36,678 估</td></tr>
@@ -1424,9 +1424,9 @@ const PLANS = [
   {
     id: 'T0', name: '未知旅途', star: true, badge: '摩周＋野付', dates: DATES, len: LEN,
     pitch: '按这个订的酒店。1/3 一口气开到網走，1/4 住川湯温泉，根室只住 1 晚，1/6 住釧路，1/8 在トマム滑雪再回新千岁。',
-    fly: FLY, car: BUDGET, cost: { ...BASE_P, toll: 9580 / PAX }, notesPlan: '已在 Agoda 订好：12/31 名寄ホテルマイステイズ（禁烟スタンダードツイン 1 间、大人 2 名，13,700 日元已付，含停车场，不含早饭；15:00 起入住，11:00 前退房；已不能退款；<b>另外 2 人的房还没订，没算进总价</b>；如收宿泊税，入住时另付）、1/1～1/3 ドーミーイン稚内（2 晚，禁烟双床房 2 间，共 46,000 日元，每晚按 23,000 算；15:00 起入住，11:00 前退房）、1/3 東横INN オホーツク・網走駅前（吸烟双床房 2 间，含早饭，22,400 日元已付；15:00 起入住，10:00 前退房；1/1 23:59 前可免费取消；如收宿泊税，入住时另付）、1/4 川湯駅前ホテルパークウェイ（スタンダードツイン 2 间，每间布団 2 組，不含晚饭和早饭，28,600 日元已付，另有入湯税 600 日元现场付，合计按 29,200 算；15:00 起入住，10:00 前退房；1/2 23:59 前可免费取消；如收宿泊税，入住时另付）、1/5 ホテルねむろ海陽亭（禁烟スーペリアルーム 2 间，每间 2 张单人床，不含早饭，31,192 日元已付；15:00 起入住，10:00 前退房；1/1 23:59 前可免费取消；如收宿泊税，入住时另付）、1/6 スマイルホテル釧路（デラックスツイン 2 间，不含早饭，17,000 日元已付；15:00 起入住，11:00 前退房；1/2 23:59 前可免费取消，1/3 取消退 70%，1/4 起不退；如收宿泊税，入住时另付）、1/7 ホテルグランテラス帯広（可吸烟双床房 2 间，不含早饭，15,096 日元已付；15:00 起入住，11:00 前退房；1/3 23:59 前可免费取消；如收宿泊税，入住时另付）。高速费按 NEXCO 官网实价（普通车）：12/31 新千歳空港 → 士別剣淵 5,740，1/8 十勝清水 → トマム 730、トマム → 新千歳空港 3,110，共 9,580；1/7 遇大雪改走道東道（阿寒 → 音更帯広）另加 1,150。油费是估的。<b>1/8 滑雪没算进来：トマム 1 日券约 9,000、雪板套装约 8,500、雪服约 6,000，全租每人约 23,500。</b>',
+    fly: FLY, car: BUDGET, cost: { ...BASE_P, toll: 9580 / PAX }, notesPlan: '已在 Agoda 订好：12/31 名寄ホテルマイステイズ（禁烟スタンダードツイン 1 间、大人 2 名，13,700 日元已付，含停车场，不含早饭；15:00 起入住，11:00 前退房；已不能退款；另外 2 人的房也已订，按同样的 13,700 算，两边共 27,400；如收宿泊税，入住时另付）、1/1～1/3 ドーミーイン稚内（2 晚，禁烟双床房 2 间，共 46,000 日元，每晚按 23,000 算；15:00 起入住，11:00 前退房）、1/3 東横INN オホーツク・網走駅前（吸烟双床房 2 间，含早饭，22,400 日元已付；15:00 起入住，10:00 前退房；1/1 23:59 前可免费取消；如收宿泊税，入住时另付）、1/4 川湯駅前ホテルパークウェイ（スタンダードツイン 2 间，每间布団 2 組，不含晚饭和早饭，28,600 日元已付，另有入湯税 600 日元现场付，合计按 29,200 算；15:00 起入住，10:00 前退房；1/2 23:59 前可免费取消；如收宿泊税，入住时另付）、1/5 ホテルねむろ海陽亭（禁烟スーペリアルーム 2 间，每间 2 张单人床，不含早饭，31,192 日元已付；15:00 起入住，10:00 前退房；1/1 23:59 前可免费取消；如收宿泊税，入住时另付）、1/6 スマイルホテル釧路（デラックスツイン 2 间，不含早饭，17,000 日元已付；15:00 起入住，11:00 前退房；1/2 23:59 前可免费取消，1/3 取消退 70%，1/4 起不退；如收宿泊税，入住时另付）、1/7 ホテルグランテラス帯広（可吸烟双床房 2 间，不含早饭，15,096 日元已付；15:00 起入住，11:00 前退房；1/3 23:59 前可免费取消；如收宿泊税，入住时另付）。高速费按 NEXCO 官网实价（普通车）：12/31 新千歳空港 → 士別剣淵 5,740，1/8 十勝清水 → トマム 730、トマム → 新千歳空港 3,110，共 9,580；1/7 遇大雪改走道東道（阿寒 → 音更帯広）另加 1,150。油费是估的。<b>1/8 滑雪没算进来：トマム 1 日券约 9,000、雪板套装约 8,500、雪服约 6,000，全租每人约 23,500。</b>',
     days: (s => swapDays(cwDays(s, { abashiri: true }), { 2: dayWakkanaiT(s[2]), 3: dayAbashiri3T(s[3]), 4: dayKawayu4T0(s), 5: dayKawayu5T0(s), 6: dayKushiro6T0(s), 7: dayObihiro7K(s), 8: dayTomamu8('早饭（订单不含，前一天买好）') }))([
-      st('nayoro', 'ホテルマイステイズ名寄（已订禁烟双床房 1 间，只够 2 人；另外 2 人的房还没订，钱没算进来；不含早饭，1/1 11:00 前退房）', 13700), st('wakkanai', 'ドーミーイン稚内（已订，禁烟双床房 2 间，天然温泉大浴场）', 23000, true), st('wakkanai', 'ドーミーイン稚内（已订，连住，1/3 11:00 前退房）', 23000, true),
+      st('nayoro', 'ホテルマイステイズ名寄（已订禁烟双床房 1 间 2 人，另外 2 人的房也已订、按同价算；不含早饭，1/1 11:00 前退房）', 27400), st('wakkanai', 'ドーミーイン稚内（已订，禁烟双床房 2 间，天然温泉大浴场）', 23000, true), st('wakkanai', 'ドーミーイン稚内（已订，连住，1/3 11:00 前退房）', 23000, true),
       st('abashiri', '東横INN オホーツク・網走駅前（已订，吸烟双床房 2 间，含早饭，1/4 10:00 前退房）', 22400), st('parkway', 'ホテルパークウェイ（已订，川湯温泉駅前，和式双人房 2 间睡被褥，不含餐，1/5 10:00 前退房）', 29200, true),
       st('nemuro', 'ホテルねむろ海陽亭（已订，禁烟双床房 2 间，大浴场，不含早饭，1/6 10:00 前退房）', 31192), st('kushiro', 'スマイルホテル釧路（已订，双床房 2 间，不含早饭，1/7 11:00 前退房）', 17000), st('obihiro', 'ホテルグランテラス帯広（已订，可吸烟双床房 2 间，大浴场，不含早饭，1/8 11:00 前退房）', 15096),
     ]),
@@ -1444,9 +1444,9 @@ const PLANS = [
   {
     id: 'T1', name: '未知旅途 · 住羅臼', badge: '熊の湯', dates: DATES, len: LEN,
     pitch: '和 T0 不同的地方：網走只住 1 晚（不逛網走）：1/4 经天に続く道、砂湯、硫黄山、摩周湖开到羅臼，住熊の湯旁边的らうす第一ホテル，晚上泡免费野汤；1/5 早上再泡一次，经野付半島到根室，纳沙布岬看日落；根室住两晚（1/6 那晚要另订），1/7 从根室开 282 km 到帯広，1/8 不滑雪、去幸福駅。',
-    fly: FLY, car: BUDGET, cost: { ...BASE_P, toll: 9900 / PAX }, notesPlan: '1/4 住羅臼：らうす第一ホテル 1 月还不能订，价按 1 泊 2 食每人约 12,000 估（4 人 48,000），含晚饭和早饭。其余晚上和 T0 用同一批已订的酒店（12/31、1/1～1/3、1/5、1/7），按实付价算，<b>12/31 名寄只订了 2 人的房，另外 2 人的没算</b>；1/6 根室没订，按 2026-12-04 查的价。高速费按 NEXCO 官网实价（普通车）：12/31 新千歳空港 → 士別剣淵 5,740，1/8 音更帯広 → 新千歳空港 4,160，共 9,900。油费按 L1 估。',
+    fly: FLY, car: BUDGET, cost: { ...BASE_P, toll: 9900 / PAX }, notesPlan: '1/4 住羅臼：らうす第一ホテル 1 月还不能订，价按 1 泊 2 食每人约 12,000 估（4 人 48,000），含晚饭和早饭。其余晚上和 T0 用同一批已订的酒店（12/31、1/1～1/3、1/5、1/7），按实付价算，12/31 名寄另外 2 人的房按同价算；1/6 根室没订，按 2026-12-04 查的价。高速费按 NEXCO 官网实价（普通车）：12/31 新千歳空港 → 士別剣淵 5,740，1/8 音更帯広 → 新千歳空港 4,160，共 9,900。油费按 L1 估。',
     days: (s => swapDays(cwDays(s, { abashiri: true }), { 2: dayWakkanaiT(s[2]), 3: dayAbashiri3T(s[3]), 4: dayRausuT1a(s), 5: dayRausuT1b(s), 7: dayObihiro7(s), 8: dayObihiro8() }))([
-      st('nayoro', 'ホテルマイステイズ名寄（已订禁烟双床房 1 间，只够 2 人；另外 2 人的房还没订，钱没算进来；不含早饭，1/1 11:00 前退房）', 13700), st('wakkanai', 'ドーミーイン稚内（已订，禁烟双床房 2 间，天然温泉大浴场）', 23000, true), st('wakkanai', 'ドーミーイン稚内（已订，连住，1/3 11:00 前退房）', 23000, true),
+      st('nayoro', 'ホテルマイステイズ名寄（已订禁烟双床房 1 间 2 人，另外 2 人的房也已订、按同价算；不含早饭，1/1 11:00 前退房）', 27400), st('wakkanai', 'ドーミーイン稚内（已订，禁烟双床房 2 间，天然温泉大浴场）', 23000, true), st('wakkanai', 'ドーミーイン稚内（已订，连住，1/3 11:00 前退房）', 23000, true),
       st('abashiri', '東横INN オホーツク・網走駅前（已订，吸烟双床房 2 间，含早饭，1/4 10:00 前退房）', 22400),
       st('rausuOnsen', 'らうす第一ホテル（温泉，1 泊 2 食；1 月还没开放预约，价是估的）', 48000, true, true),
       st('nemuro', 'ホテルねむろ海陽亭（已订，禁烟双床房 2 间，大浴场，不含早饭，1/6 10:00 前退房）', 31192), st('nemuro', 'ホテルニューねむろ（还没订，2026-12-04 查的价）', 20600),
@@ -1456,9 +1456,9 @@ const PLANS = [
   {
     id: 'T3', name: '未知旅途 · 住斜里', badge: '住斜里', dates: DATES, len: LEN,
     pitch: '和 T0 不同的地方：1/4 住斜里不住川湯：上午逛流冰馆和监狱，下午往东看北浜駅、天に続く道、オシンコシンの滝，晚上住斜里（駅前的温泉酒店）；1/5 从斜里去摩周湖、野付半島到根室。不去能取岬；根室住两晚（1/6 那晚要另订），1/7 从根室开 282 km 到帯広，1/8 不滑雪、去幸福駅。',
-    fly: FLY, car: BUDGET, cost: { ...BASE_P, toll: 9900 / PAX }, notesPlan: '1/4 住斜里：ルートイングランティア知床 斜里駅前的价没查，按 4 人 2 间约 24,000 估。其余晚上和 T0 用同一批已订的酒店（12/31、1/1～1/3、1/5、1/7），按实付价算，<b>12/31 名寄只订了 2 人的房，另外 2 人的没算</b>；1/6 根室没订，按 2026-12-04 查的价。高速费按 NEXCO 官网实价（普通车）：12/31 新千歳空港 → 士別剣淵 5,740，1/8 音更帯広 → 新千歳空港 4,160，共 9,900。油费按 L1 估。',
+    fly: FLY, car: BUDGET, cost: { ...BASE_P, toll: 9900 / PAX }, notesPlan: '1/4 住斜里：ルートイングランティア知床 斜里駅前的价没查，按 4 人 2 间约 24,000 估。其余晚上和 T0 用同一批已订的酒店（12/31、1/1～1/3、1/5、1/7），按实付价算，12/31 名寄另外 2 人的房按同价算；1/6 根室没订，按 2026-12-04 查的价。高速费按 NEXCO 官网实价（普通车）：12/31 新千歳空港 → 士別剣淵 5,740，1/8 音更帯広 → 新千歳空港 4,160，共 9,900。油费按 L1 估。',
     days: (s => swapDays(cwDays(s, { abashiri: true }), { 2: dayWakkanaiT(s[2]), 3: dayAbashiri3T(s[3]), 4: dayShari4T3(s), 5: dayMashuT3(s), 7: dayObihiro7(s), 8: dayObihiro8() }))([
-      st('nayoro', 'ホテルマイステイズ名寄（已订禁烟双床房 1 间，只够 2 人；另外 2 人的房还没订，钱没算进来；不含早饭，1/1 11:00 前退房）', 13700), st('wakkanai', 'ドーミーイン稚内（已订，禁烟双床房 2 间，天然温泉大浴场）', 23000, true), st('wakkanai', 'ドーミーイン稚内（已订，连住，1/3 11:00 前退房）', 23000, true),
+      st('nayoro', 'ホテルマイステイズ名寄（已订禁烟双床房 1 间 2 人，另外 2 人的房也已订、按同价算；不含早饭，1/1 11:00 前退房）', 27400), st('wakkanai', 'ドーミーイン稚内（已订，禁烟双床房 2 间，天然温泉大浴场）', 23000, true), st('wakkanai', 'ドーミーイン稚内（已订，连住，1/3 11:00 前退房）', 23000, true),
       st('abashiri', '東横INN オホーツク・網走駅前（已订，吸烟双床房 2 间，含早饭，1/4 10:00 前退房）', 22400),
       st('shari', 'ルートイングランティア知床 斜里駅前（天然温泉；价没查，是估的）', 24000, true, true),
       st('nemuro', 'ホテルねむろ海陽亭（已订，禁烟双床房 2 间，大浴场，不含早饭，1/6 10:00 前退房）', 31192), st('nemuro', 'ホテルニューねむろ（还没订，2026-12-04 查的价）', 20600), st('obihiro', 'ホテルグランテラス帯広（已订，可吸烟双床房 2 间，大浴场，不含早饭，1/8 11:00 前退房）', 15096),
@@ -1474,7 +1474,7 @@ PLANS.forEach(p => { p.notesPlan = (p.notesPlan || '') + NOTE119; });
 {
   const t0 = PLANS.find(p => p.id === 'T0');
   t0.hotels = {
-    nayoro: { name: 'ホテルマイステイズ名寄', code: '272 655 794*21', cancel: '已经不能退款', lat: 44.351097, lon: 142.45845, when: '12/31 住 1 晚', room: '禁烟双床房 1 间（2 人），不含早饭', out: '11:00', addr: '名寄市西3条南5丁目11', tel: '01654-8-8100', warn: '只订了 2 人的房，另外 2 人的还没订' },
+    nayoro: { name: 'ホテルマイステイズ名寄', code: '272 655 794*21', cancel: '已经不能退款', lat: 44.351097, lon: 142.45845, when: '12/31 住 1 晚', room: '禁烟双床房 1 间（2 人），不含早饭；另外 2 人的房也已订', out: '11:00', addr: '名寄市西3条南5丁目11', tel: '01654-8-8100' },
     wakkanai: { name: 'ドーミーイン稚内', code: '353 876 823*32', lat: 45.418345, lon: 141.674868, when: '1/1～1/3 住 2 晚', room: '禁烟双床房 2 间，天然温泉', out: '11:00', addr: '稚内市中央2丁目7-13', tel: '0162-24-5489' },
     abashiri: { name: '東横INN オホーツク・網走駅前', code: '305 675 176*37', cancel: '1/1 23:59 前可免费取消', lat: 44.02063, lon: 144.25354, when: '1/3 住 1 晚', room: '吸烟双床房 2 间，含早饭', out: '10:00', addr: '網走市新町1-3-3', tel: '0152-45-1043' },
     parkway: { name: 'ホテルパークウェイ', code: '731 714 659*04', cancel: '1/2 23:59 前可免费取消', lat: 43.616839, lon: 144.454612, when: '1/4 住 1 晚', room: '和式双人房 2 间，温泉，不含餐', out: '10:00', addr: '弟子屈町川湯駅前3-2-10', tel: '015-483-2616' },
@@ -2189,7 +2189,7 @@ function renderNow() {
   if (i < 0) {
     const left = todoLeft();
     box.innerHTML = (n > 0 ? `<div class="big">还有 <b class="num">${n}</b> 天出发</div>` : '<div class="big">这趟已经走完了</div>')
-      + `<p>去 12/31 10:15 起飞，11:45 到新千岁　·　回 1/8 21:45 起飞，23:30 到羽田　·　租车和酒店已订　·　每人约 ${man(total(curPlan))} 万日元（不含机票、滑雪，也没算名寄还没订的 2 人）</p>`
+      + `<p>去 12/31 10:15 起飞，11:45 到新千岁　·　回 1/8 21:45 起飞，23:30 到羽田　·　租车和酒店已订　·　每人约 ${man(total(curPlan))} 万日元（不含机票、滑雪）</p>`
       + (n > 0 && left ? `<div class="btns"><button class="btn pri" data-go="sec-todo">还有 ${left} 件事没办，去看看</button></div>` : '') + wechat;
     return;
   }
@@ -2402,7 +2402,6 @@ function sheetHotel() {
   if (!h) return openSheet(`${d.date} 住 ${endOf(d)}`, `${notToday('hotel')}<p>${d.stay[1]}</p>${mapsLink(navPoint(curPlan, d, '@')[1], '导航过去', 'btn pri')}`);
   openSheet(`${d.date} 晚上住这里`, `${notToday('hotel')}<div class="front" lang="ja"><strong>${h.name}</strong><span>${h.addr}</span>${h.tel ? `<span class="num">TEL ${h.tel}</span>` : ''}</div>
     <div class="btns">${mapsLink(navPoint(curPlan, d, '@')[1], '🧭 导航过去', 'btn pri')}${h.tel ? telLink(h.tel, '📞 打电话') : ''}<button class="btn" data-copy-hotel>复制地址</button></div>
-    ${h.warn ? `<p class="warn">⚠ ${h.warn}</p>` : ''}
     <p>${h.when}；${h.room}。15:00 起入住，${h.out} 前退房。</p>
     <p class="muted">${h.cancel ? h.cancel + '。' : ''}マップコード ${h.code}</p>`);
 }
@@ -2443,7 +2442,7 @@ function renderOverview(plan) {
   const hours = d => +(d.km.match(/([\d.]+) 小时/)?.[1] || 0), max = Math.max(...plan.days.map(hours));
   $('#overview').innerHTML = `<div class="ov-head"><h2>9 天一览</h2><span class="muted">${wxState}</span></div>` + plan.days.map((d, i) => {
     const from = i ? endOf(plan.days[i - 1]) : shortName('cts'), to = endOf(d), w = dayWx(d), h = hotelOf(plan, d);
-    const stay = !d.stay ? '21:45 飞回东京' : `${h ? h.name : d.stay[1].split('（')[0]} ${h?.warn ? '<span class="pill hot">还差 2 人的房</span>' : booked(d) ? '<span class="pill ok">已订</span>' : '<span class="pill hot">还没订</span>'}`;
+    const stay = !d.stay ? '21:45 飞回东京' : `${h ? h.name : d.stay[1].split('（')[0]} ${booked(d) ? '<span class="pill ok">已订</span>' : '<span class="pill hot">还没订</span>'}`;
     return `<button class="ov-row" data-ov="${i}" aria-pressed="${i === curDay}" style="--dc:${dayColor(i)}">
       <span class="ov-date"><b class="num">${shortDate(d.date)}</b><small>${isoDate(d) === today ? '<b class="warn" style="font-size:12px">今天</b>' : '周' + d.date.match(/（(.)）/)[1]}</small></span>
       <span class="ov-way"><b>${from === to ? to + '，不换地方' : from + ' → ' + to}</b><small>${d.title.replace(/^(开车日|逛日)：/, '')}</small></span>
@@ -2485,7 +2484,7 @@ function dayInfo(plan, i) {
   const d = plan.days[i], h = hotelOf(plan, d), w = dayWx(d), row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const where = x => shortName(x.id);
   const weather = w ? `${WMO(w.code)[0]} ${endOf(d)} ${WMO(w.code)[1]}，${Math.round(w.lo)}～${Math.round(w.hi)}℃，日落 ${w.sunset} ${wxPill(w)}<br><small>${w.snow.snow >= 1 ? `沿途最多下雪 ${Math.round(w.snow.snow)} cm（${where(w.snow)}）` : '沿途下雪不到 1 cm'}，阵风最大 ${Math.round(w.gust.gust)} m/s（${where(w.gust)}）。${daysTo(isoDate(d)) > 7 ? '还早，只能看个大概。' : ''}</small>` : '';
-  const stay = !d.stay ? '' : h ? `<b>${h.name}</b>　<span class="num">${yen(d.stay[2])}<small> 日元 / ${h.warn ? '2 人' : '4 人'}</small></span>${h.warn ? `<br><span class="warn">⚠ ${h.warn}</span>` : ''}<br><small>${h.room}；${h.out} 前退房${h.cancel ? '；' + h.cancel : ''}</small>`
+  const stay = !d.stay ? '' : h ? `<b>${h.name}</b>　<span class="num">${yen(d.stay[2])}<small> 日元 / 4 人</small></span><br><small>${h.room}；${h.out} 前退房${h.cancel ? '；' + h.cancel : ''}</small>`
     : `${d.stay[1]}　<span class="num">${yen(d.stay[2])}<small> 日元 / 4 人${d.stay[4] ? '（估）' : ''}</small></span>`;
   const traps = TRAPS.filter(t => trapHits(t[3], shortDate(d.date), plan.id));
   const near = SPOTS.map((p, k) => [p, k]).filter(([p, k]) => p.kind !== 'ski' && p.kind !== 'skip' && scoreOf(p) >= 2 && dayDist[i][k] <= 2).sort((a, b) => scoreOf(b[0]) - scoreOf(a[0]));
@@ -2526,7 +2525,7 @@ function renderMap(plan) {
       const q = encodeURIComponent(`${hotel.name} ${hotel.addr}`);
       placeLayer.addLayer(L.marker([hotel.lat, hotel.lon], { icon, pane: 'hotels', title: hotel.name, alt: hotel.name })
         .bindTooltip(`${PLACES[id][0].split('（')[0]}<small>${hotel.name}</small>`, { permanent: true, direction: 'right', offset: [w / 2, 0], className: 'place-lbl big hotel-lbl' })
-        .bindPopup(`<b>🏨 ${hotel.name}</b><br>${hotel.when}，15:00 起入住，${hotel.out} 前退房<br>${hotel.room}${hotel.warn ? `<br><span class="warn">⚠ ${hotel.warn}</span>` : ''}<br>${hotel.addr}${hotel.tel ? `<br>电话 <a href="tel:${hotel.tel}">${hotel.tel}</a>` : ''}<br><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">在 Google 地图打开</a>`, { maxWidth: 280 }));
+        .bindPopup(`<b>🏨 ${hotel.name}</b><br>${hotel.when}，15:00 起入住，${hotel.out} 前退房<br>${hotel.room}<br>${hotel.addr}${hotel.tel ? `<br>电话 <a href="tel:${hotel.tel}">${hotel.tel}</a>` : ''}<br><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">在 Google 地图打开</a>`, { maxWidth: 280 }));
     } else if (nights[id]) {
       const txt = nights[id].join('·');
       const icon = L.divIcon({ className: 'pin-wrap', html: `<div class="night">${txt}</div>`, iconSize: [txt.length > 1 ? 34 : 24, 24], iconAnchor: [txt.length > 1 ? 17 : 12, 12] });
