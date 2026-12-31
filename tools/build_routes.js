@@ -10,7 +10,7 @@ const NAKAGAWA = [44.81, 142.075], WAKASAKANAI = [45.078, 141.647], ONBETSU = [4
 const VIA = {
   T0: [
     ['budget', 'H'],
-    ['H0', 'otoineppu', NAKAGAWA, 'enbetsu', 'teshio', 'otonrui', WAKASAKANAI, 'H'],
+    ['H0', 'otoineppu', NAKAGAWA, 'enbetsu', 'konpira', 'enbetsu', 'teshio', 'otonrui', WAKASAKANAI, 'H'],
     ['H0', 'wakkanaist', 'fukukou', 'noshappu', 'naruto', 'H'],
     ['H0', 'soya', 'esashi', 'monbetsu', 'H'],
     ['H0', 'kangoku', 'kitahama', 'tennimichi', 'H'],
