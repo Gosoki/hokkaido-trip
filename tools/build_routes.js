@@ -11,7 +11,7 @@ const VIA = {
   T0: [
     ['budget', 'H'],
     ['H0', 'otoineppu', NAKAGAWA, 'enbetsu', 'konpira', 'enbetsu', 'teshio', 'otonrui', WAKASAKANAI, 'H'],
-    ['H0', 'wakkanaist', 'fukukou', 'noshappu', 'naruto', 'H'],
+    ['H0', 'soya', 'fukukou', 'noshappu', 'naruto', 'H'],
     ['H0', 'soya', 'esashi', 'monbetsu', 'H'],
     ['H0', 'kangoku', 'kitahama', 'tennimichi', 'H'],
     ['H0', 'iozan', 'sunayu', 'mashueki', 'mashu', 'mashueki', 'nakashibetsu', 'shibetsu', 'notsuke', 'H'],
